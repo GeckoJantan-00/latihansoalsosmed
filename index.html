@@ -1,0 +1,2091 @@
+<!DOCTYPE html>
+<html lang="id" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SosmedAcademy — Modul Pembelajaran Social Media Consultant</title>
+  <!-- Font Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'Roboto', 'sans-serif']
+          }
+        }
+      }
+    };
+  </script>
+</head>
+<body class="font-sans bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 antialiased selection:bg-blue-600 selection:text-white min-h-screen">
+
+  <!-- Toast Notification (Pengganti alert/confirm) -->
+  <div id="toastContainer" class="fixed top-4 left-1/2 -translate-x-1/2 z-50 pointer-events-none transition-all duration-300 opacity-0 -translate-y-4 w-max max-w-[92vw]">
+    <div id="toastInner" class="px-4 py-2.5 rounded-full bg-slate-900 text-white dark:bg-white dark:text-slate-900 text-xs sm:text-sm font-semibold shadow-xl flex items-center gap-2">
+      <span id="toastText">Notifikasi</span>
+    </div>
+  </div>
+
+  <!-- Modal Laporan Evaluasi & Sertifikat Kesiapan -->
+  <div id="reportModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-950/60 backdrop-blur-sm">
+    <div class="w-full max-w-2xl max-h-[90vh] flex flex-col bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-2xl overflow-hidden">
+      <div class="p-5 sm:p-6 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between gap-3">
+        <div>
+          <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-blue-100 text-blue-700 dark:bg-blue-900/40 dark:text-blue-300 mb-1">Laporan Konsultan</span>
+          <h2 class="text-lg sm:text-xl font-extrabold tracking-tight">Ringkasan Kesiapan Fundamental</h2>
+        </div>
+        <button type="button" onclick="closeReportModal()" class="p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition" aria-label="Tutup modal">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <div id="reportModalBody" class="p-5 sm:p-6 overflow-y-auto space-y-4 text-sm"></div>
+      <div class="p-4 sm:p-5 border-t border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/80 flex flex-col sm:flex-row gap-2.5 justify-end">
+        <button type="button" onclick="copyFullReport()" class="px-4 py-3 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-semibold text-sm transition flex items-center justify-center gap-2">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>
+          Salin Laporan &amp; Jawaban Studi Kasus
+        </button>
+        <button type="button" onclick="closeReportModal()" class="px-4 py-3 rounded-xl bg-slate-200 dark:bg-slate-800 hover:bg-slate-300 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 font-semibold text-sm transition">
+          Tutup
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Kamus Istilah & Pengertian (Glossary Interaktif) -->
+  <div id="glossaryModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-950/60 backdrop-blur-sm">
+    <div class="w-full max-w-3xl max-h-[90vh] flex flex-col bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-2xl overflow-hidden">
+      <div class="p-5 sm:p-6 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between gap-3">
+        <div>
+          <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300 mb-1">Referensi Fundamental</span>
+          <h2 class="text-lg sm:text-xl font-extrabold tracking-tight">Kamus Pengertian Social Media &amp; SEO</h2>
+        </div>
+        <button type="button" onclick="closeGlossaryModal()" class="p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition" aria-label="Tutup kamus">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <div class="p-4 sm:px-6 border-b border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-900/60 space-y-3">
+        <div class="relative">
+          <svg class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35"/></svg>
+          <input type="text" id="glossarySearchInput" oninput="setGlossarySearch(this.value)" placeholder="Cari istilah (misal: SEO, Hook, Backlink, E-E-A-T, CTR, Funnel)..." class="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
+        </div>
+        <div id="glossaryCategoryChips" class="flex items-center gap-2 overflow-x-auto pb-1"></div>
+      </div>
+      <div id="glossaryModalBody" class="p-4 sm:p-6 overflow-y-auto space-y-3 text-sm"></div>
+      <div class="p-4 sm:px-6 border-t border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/80 flex items-center justify-between gap-3">
+        <span id="glossaryCountText" class="text-xs font-semibold text-slate-500 dark:text-slate-400">0 istilah</span>
+        <button type="button" onclick="closeGlossaryModal()" class="px-4 py-2.5 rounded-xl bg-slate-200 dark:bg-slate-800 hover:bg-slate-300 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 font-semibold text-xs sm:text-sm transition">
+          Tutup Kamus
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Top Sticky Header -->
+  <header class="sticky top-0 z-30 bg-white/85 dark:bg-slate-900/85 backdrop-blur-md border-b border-slate-200 dark:border-slate-800">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
+      <!-- Brand -->
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-blue-600 to-indigo-600 text-white flex items-center justify-center font-extrabold text-sm shadow-md shadow-blue-600/20 shrink-0">
+          SA
+        </div>
+        <div class="min-w-0">
+          <h1 class="text-base sm:text-lg font-extrabold tracking-tight truncate">SosmedAcademy</h1>
+          <p class="text-[11px] sm:text-xs text-slate-500 dark:text-slate-400 truncate">Kurikulum Social Media Consultant</p>
+        </div>
+      </div>
+
+      <!-- Right Controls -->
+      <div class="flex items-center gap-2 sm:gap-3 shrink-0">
+        <button type="button" onclick="openGlossaryModal()" class="px-3 py-2 sm:px-3.5 sm:py-2.5 rounded-xl bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-100 dark:hover:bg-emerald-900/60 border border-emerald-200/80 dark:border-emerald-800/70 text-xs sm:text-sm font-semibold transition flex items-center gap-1.5">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg>
+          <span class="hidden sm:inline">Kamus</span>
+          <span class="px-1.5 py-0.5 rounded-md bg-emerald-600 text-white text-[10px] font-bold" id="headerGlossaryBadge">36</span>
+        </button>
+
+        <button type="button" onclick="openReportModal()" class="px-3 py-2 sm:px-4 sm:py-2.5 rounded-xl bg-blue-50 dark:bg-blue-950/60 text-blue-700 dark:text-blue-300 hover:bg-blue-100 dark:hover:bg-blue-900/60 border border-blue-200/80 dark:border-blue-800/70 text-xs sm:text-sm font-semibold transition flex items-center gap-2">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+          <span class="hidden sm:inline">Raport &amp; Skor</span>
+          <span id="headerOverallBadge" class="px-1.5 py-0.5 rounded-md bg-blue-600 text-white text-[10px] font-bold">0/3</span>
+        </button>
+
+        <button type="button" id="themeToggleBtn" onclick="toggleTheme()" class="p-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700 transition" aria-label="Ganti tema gelap atau terang">
+          <svg id="themeIconMoon" class="w-5 h-5 block dark:hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"/></svg>
+          <svg id="themeIconSun" class="w-5 h-5 hidden dark:block" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="5"/><path stroke-linecap="round" stroke-linejoin="round" d="M12 1v2m0 18v2M4.22 4.22l1.42 1.42m12.72 12.72l1.42 1.42M1 12h2m18 0h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Responsive Shell -->
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5 sm:py-7">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+      <!-- SIDEBAR NAVIGASI TAHAP (Desktop Sticky / Mobile Top Selector) -->
+      <aside class="lg:col-span-4 xl:col-span-3 lg:sticky lg:top-24 space-y-4">
+        <!-- Consultant Readiness Card -->
+        <div class="rounded-2xl bg-gradient-to-br from-blue-600 via-blue-600 to-indigo-700 text-white p-5 shadow-lg shadow-blue-600/20">
+          <div class="flex items-center justify-between gap-2 mb-2">
+            <span class="text-xs font-semibold uppercase tracking-wider text-blue-100">Status Kompetensi</span>
+            <span id="sidebarLevelTag" class="px-2.5 py-0.5 rounded-full bg-white/20 text-[11px] font-bold backdrop-blur-sm">Tahap Awal</span>
+          </div>
+          <div id="sidebarRankTitle" class="text-lg font-extrabold tracking-tight mb-1">Calon Strategist</div>
+          <p id="sidebarRankDesc" class="text-xs text-blue-100 leading-relaxed mb-4">Selesaikan materi, ceklis indikator (≥80%), dan ujian tiap bab (≥80 poin) untuk naik tahap.</p>
+          <div class="space-y-1.5">
+            <div class="flex justify-between text-xs font-semibold">
+              <span>Progres Keseluruhan</span>
+              <span id="overallPctText">0%</span>
+            </div>
+            <div class="w-full h-2.5 rounded-full bg-white/20 overflow-hidden">
+              <div id="overallPctBar" class="h-full rounded-full bg-white transition-all duration-500" style="width: 0%"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Stage Navigation Cards -->
+        <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-3 shadow-sm">
+          <div class="px-2 pt-1 pb-2 text-xs font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500">Pilih Tahap Belajar</div>
+          <div id="stageNavList" class="grid grid-cols-1 sm:grid-cols-3 lg:grid-cols-1 gap-2"></div>
+        </div>
+
+        <!-- Aturan Kelulusan Ringkas -->
+        <div class="hidden lg:block rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-4 shadow-sm space-y-2.5">
+          <div class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Standar Kelulusan Bab</div>
+          <div class="flex items-start gap-2.5 text-xs text-slate-600 dark:text-slate-300">
+            <span class="w-5 h-5 rounded-full bg-emerald-100 dark:bg-emerald-900/40 text-emerald-700 dark:text-emerald-300 flex items-center justify-center font-bold shrink-0 mt-0.5">✓</span>
+            <span>Skor Soal Evaluasi minimal <strong>80 / 100 poin</strong> (PG + Studi Kasus).</span>
+          </div>
+          <div class="flex items-start gap-2.5 text-xs text-slate-600 dark:text-slate-300">
+            <span class="w-5 h-5 rounded-full bg-emerald-100 dark:bg-emerald-900/40 text-emerald-700 dark:text-emerald-300 flex items-center justify-center font-bold shrink-0 mt-0.5">✓</span>
+            <span>Skor Indikator Praktik minimal <strong>80%</strong> pada tabel Berhasil vs. Belum Cukup.</span>
+          </div>
+          <button type="button" onclick="openGlossaryModal()" class="w-full mt-2 py-2.5 px-3 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 hover:bg-emerald-100 dark:hover:bg-emerald-900/50 border border-emerald-200 dark:border-emerald-800/60 text-emerald-700 dark:text-emerald-300 text-xs font-bold transition flex items-center justify-center gap-1.5">
+            <span>Buka Kamus Pengertian &amp; SEO</span>
+          </button>
+        </div>
+      </aside>
+
+      <!-- MAIN WORKSPACE AREA -->
+      <main class="lg:col-span-8 xl:col-span-9 space-y-5 min-w-0">
+        <!-- Chapter Hero Banner -->
+        <section id="chapterHero" class="rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 sm:p-6 shadow-sm">
+          <!-- Diisi dinamis oleh JS -->
+        </section>
+
+        <!-- Sub-Tab Navigation (Materi | Indikator | Soal & Studi Kasus) -->
+        <div class="bg-slate-200/75 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-1.5 rounded-2xl grid grid-cols-3 gap-1.5 sticky top-[72px] z-20 backdrop-blur-md">
+          <button type="button" id="subTabBtn-materi" onclick="switchSubTab('materi')" class="py-2.5 px-2 sm:px-4 rounded-xl text-xs sm:text-sm font-bold transition flex items-center justify-center gap-1.5">
+            <span>1. Materi</span>
+            <span id="subTabBadge-materi" class="hidden sm:inline-flex px-1.5 py-0.5 rounded-md text-[10px]"></span>
+          </button>
+          <button type="button" id="subTabBtn-indikator" onclick="switchSubTab('indikator')" class="py-2.5 px-2 sm:px-4 rounded-xl text-xs sm:text-sm font-bold transition flex items-center justify-center gap-1.5">
+            <span>2. Indikator</span>
+            <span id="subTabBadge-indikator" class="hidden sm:inline-flex px-1.5 py-0.5 rounded-md text-[10px]"></span>
+          </button>
+          <button type="button" id="subTabBtn-ujian" onclick="switchSubTab('ujian')" class="py-2.5 px-2 sm:px-4 rounded-xl text-xs sm:text-sm font-bold transition flex items-center justify-center gap-1.5">
+            <span>3. Soal &amp; Kasus</span>
+            <span id="subTabBadge-ujian" class="hidden sm:inline-flex px-1.5 py-0.5 rounded-md text-[10px]"></span>
+          </button>
+        </div>
+
+        <!-- Dynamic Tab Content -->
+        <section id="tabContentArea" class="space-y-5">
+          <!-- Konten Materi / Indikator / Ujian dirender di sini -->
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // KAMUS PENGERTIAN LENGKAP (SOCIAL MEDIA, KONTEN, SEO, METRIK & FUNNEL)
+    // =========================================================================
+    const GLOSSARY = [
+      // Kategori: Fondasi & Konten
+      {
+        term: 'Niche',
+        cat: 'Fondasi & Konten',
+        meaning: 'Topik utama yang spesifik dan konsisten dibahas sebuah akun untuk kelompok audiens tertentu agar mudah diingat dan cepat direkomendasikan algoritma.',
+        example: 'Bukan sekadar "pendidikan", melainkan "tips memilih jurusan SMK & kehidupan santri modern untuk pelajar SMP dan orang tua".'
+      },
+      {
+        term: 'Audience Persona',
+        cat: 'Fondasi & Konten',
+        meaning: 'Gambaran profil audiens ideal secara spesifik—mencakup usia, keresahan utama, impian, kebiasaan online, serta gaya bahasa yang akrab bagi mereka.',
+        example: 'Orang tua usia 38–50 tahun yang mencari sekolah berbasis karakter dan skill praktik untuk anaknya yang lulus SMP.'
+      },
+      {
+        term: 'Content Pillars (Pilar Konten)',
+        cat: 'Fondasi & Konten',
+        meaning: '3 sampai 4 kategori topik utama yang menjadi tulang punggung isi feed agar konten bervariasi, seimbang, dan tidak melulu jualan.',
+        example: 'Edukasi (40%), Social Proof (25%), Relatable (20%), Promosi (15%).'
+      },
+      {
+        term: 'Hook (Pancingan Awal)',
+        cat: 'Fondasi & Konten',
+        meaning: '3 detik pertama pada video atau kalimat utama di Slide 1 gambar yang dirancang khusus untuk menghentikan jempol audiens agar berhenti scroll.',
+        example: '"Belajar 3 jam tapi nggak ada yang nempel? Mungkin ini salahnya."'
+      },
+      {
+        term: 'Copywriting',
+        cat: 'Fondasi & Konten',
+        meaning: 'Seni merangkai kata secara strategis (di naskah, teks layar, maupun caption) untuk menggugah perhatian, membangun rasa butuh, dan menggerakkan audiens mengambil aksi.',
+        example: 'Menggunakan kerangka PAS (Problem–Agitate–Solution) atau AIDA.'
+      },
+      {
+        term: 'CTA (Call to Action)',
+        cat: 'Fondasi & Konten',
+        meaning: 'Instruksi jelas di bagian akhir konten yang memberi tahu audiens langkah konkret apa yang harus mereka lakukan setelah menyimak.',
+        example: '"Simpan postingan ini untuk panduan malam nanti" atau "Klik link di bio untuk brosur".'
+      },
+      {
+        term: 'Decision Fatigue',
+        cat: 'Fondasi & Konten',
+        meaning: 'Kelelahan otak saat disodori terlalu banyak pilihan/perintah sekaligus, sehingga audiens akhirnya memilih tidak melakukan apa-apa.',
+        example: 'Meminta "like, komen, share, follow, dan klik bio" dalam 1 postingan sekaligus.'
+      },
+      {
+        term: 'Batching (Produksi Borongan)',
+        cat: 'Fondasi & Konten',
+        meaning: 'Metode kerja dengan mengelompokkan tugas sejenis dalam satu blok waktu untuk memproduksi beberapa konten sekaligus demi menghemat energi otak.',
+        example: 'Senin tulis 4 naskah sekaligus, Selasa rekam 4 video, Rabu khusus editing.'
+      },
+      {
+        term: 'A-Roll & B-Roll',
+        cat: 'Fondasi & Konten',
+        meaning: 'A-Roll adalah rekaman utama yang menyampaikan pesan inti (misal orang berbicara ke kamera); B-Roll adalah klip visual pendukung suasana agar video tidak membosankan.',
+        example: 'A-Roll: narasumber menjelaskan program lab; B-Roll: cuplikan siswa sedang praktik komputer.'
+      },
+      {
+        term: 'Content Repurposing',
+        cat: 'Fondasi & Konten',
+        meaning: 'Strategi mengemas ulang satu ide konten yang sudah terbukti berkinerja bagus menjadi format baru atau sudut pandang berbeda.',
+        example: 'Carousel edukasi dengan Saves tinggi diubah menjadi video Reels 40 detik dan rangkaian Instagram Story.'
+      },
+
+      // Kategori: SEO & Pencarian
+      {
+        term: 'SEO (Search Engine Optimization)',
+        cat: 'SEO & Pencarian',
+        meaning: 'Serangkaian upaya mengoptimalkan website atau konten agar muncul di peringkat teratas hasil pencarian organik (tanpa iklan berbayar) saat orang mengetik kata kunci di Google.',
+        example: 'Artikel blog sekolah muncul di halaman 1 Google saat orang tua mencari "SMK terbaik di Wonosari".'
+      },
+      {
+        term: 'Social SEO',
+        cat: 'SEO & Pencarian',
+        meaning: 'Penerapan prinsip SEO di dalam platform media sosial (Instagram, TikTok, YouTube) karena pengguna kini sering mencari informasi langsung di kolom pencarian sosmed.',
+        example: 'Menanam kata kunci di teks layar video, 2 baris awal caption, audio yang diucapkan, dan Alt Text.'
+      },
+      {
+        term: 'Keyword (Kata Kunci)',
+        cat: 'SEO & Pencarian',
+        meaning: 'Kata atau frasa spesifik yang diketikkan pengguna di kotak pencarian Google, TikTok, atau Instagram ketika mencari jawaban atau produk.',
+        example: '"tips belajar efektif", "biaya masuk SMK", "cara memilih jurusan".'
+      },
+      {
+        term: 'Short-Tail vs Long-Tail Keyword',
+        cat: 'SEO & Pencarian',
+        meaning: 'Short-tail adalah kata kunci pendek & sangat umum (persaingan berat, misal: "SMK"). Long-tail lebih panjang dan spesifik (persaingan lebih ringan & niat cari lebih jelas).',
+        example: 'Long-tail: "tips memilih jurusan SMK untuk anak yang suka desain grafis".'
+      },
+      {
+        term: 'Search Intent (Niat Pencarian)',
+        cat: 'SEO & Pencarian',
+        meaning: 'Tujuan sebenarnya di balik kata kunci yang diketik pengguna: ingin belajar (Informational), mencari akun tertentu (Navigational), membandingkan (Commercial), atau siap daftar/beli (Transactional).',
+        example: '"Cara memilih jurusan" = Informational; "Link pendaftaran SPMB 2027" = Transactional.'
+      },
+      {
+        term: 'SERP (Search Engine Results Page)',
+        cat: 'SEO & Pencarian',
+        meaning: 'Halaman hasil pencarian yang ditampilkan oleh mesin pencari (seperti Google) setelah pengguna mengetikkan kata kunci, mencakup hasil organik, video, peta, dan ringkasan AI.',
+        example: 'Muncul di 3 besar SERP halaman pertama Google mendapatkan porsi klik terbesar.'
+      },
+      {
+        term: 'On-Page SEO',
+        cat: 'SEO & Pencarian',
+        meaning: 'Optimasi yang dilakukan langsung di dalam halaman atau konten Anda sendiri agar mudah dipahami manusia maupun robot mesin pencari.',
+        example: 'Mengatur Judul (Title Tag/H1), Subjudul (H2/H3), Meta Description, Alt Text gambar, dan struktur caption.'
+      },
+      {
+        term: 'Off-Page SEO & Backlink',
+        cat: 'SEO & Pencarian',
+        meaning: 'Upaya meningkatkan reputasi dan kepercayaan situs/brand dari luar halaman Anda sendiri, terutama lewat Backlink (tautan dari situs terpercaya lain yang mengarah ke situs Anda) dan sebutan brand.',
+        example: 'Media berita lokal atau portal pendidikan menautkan link ke halaman profil sekolah Anda.'
+      },
+      {
+        term: 'Technical SEO',
+        cat: 'SEO & Pencarian',
+        meaning: 'Optimasi sisi teknis website agar cepat diakses, nyaman di layar HP (mobile-friendly), aman (HTTPS), dan mudah dirayapi (crawling) serta diindeks oleh Google.',
+        example: 'Memperkecil ukuran gambar agar web terbuka di bawah 2,5 detik dan memasang sitemap.'
+      },
+      {
+        term: 'Title Tag & Meta Description',
+        cat: 'SEO & Pencarian',
+        meaning: 'Title Tag adalah judul biru yang tampil di hasil pencarian Google (±50–60 karakter). Meta Description adalah ringkasan 1–2 kalimat di bawahnya (±120–155 karakter) yang memancing orang untuk klik.',
+        example: 'Title yang mengandung kata kunci utama + manfaat jelas akan meningkatkan rasio klik (CTR).'
+      },
+      {
+        term: 'Alt Text (Alternative Text)',
+        cat: 'SEO & Pencarian',
+        meaning: 'Teks deskripsi singkat yang disematkan pada gambar (di website maupun fitur Alt Text Instagram) untuk membantu aksesibilitas tunanetra sekaligus memberi konteks topik gambar ke algoritma.',
+        example: '"Siswa SMK jurusan RPL sedang praktik pemrograman web di laboratorium komputer."'
+      },
+      {
+        term: 'E-E-A-T',
+        cat: 'SEO & Pencarian',
+        meaning: 'Singkatan dari Experience (Pengalaman nyata), Expertise (Keahlian), Authoritativeness (Otoritas), dan Trustworthiness (Kepercayaan)—standar utama Google dalam menilai kualitas konten.',
+        example: 'Menampilkan kisah nyata alumni, profil penulis/guru yang jelas, serta data asli yang dapat diverifikasi.'
+      },
+      {
+        term: 'Topic Cluster & Pillar Content',
+        cat: 'SEO & Pencarian',
+        meaning: 'Strategi mengelompokkan satu konten induk yang komprehensif (Pillar) lalu dihubungkan dengan banyak konten turunan yang membahas sub-topik spesifik (Cluster).',
+        example: 'Pillar: "Panduan Lengkap Masuk SMK"; Cluster: "Tips Jurusan RPL", "Info Beasiswa", "Prospek Kerja".'
+      },
+
+      // Kategori: Algoritma & Metrik
+      {
+        term: 'Algoritma Media Sosial',
+        cat: 'Algoritma & Metrik',
+        meaning: 'Sistem kecerdasan buatan yang bertugas mencocokkan konten yang tepat kepada penonton yang tepat berdasarkan sinyal minat (durasi tonton, simpan, bagikan, dan interaksi).',
+        example: 'Jika penonton berhenti dan menonton sampai habis, algoritma memperluas distribusi ke non-followers.'
+      },
+      {
+        term: 'Reach vs Impressions',
+        cat: 'Algoritma & Metrik',
+        meaning: 'Reach adalah jumlah akun UNIK yang melihat konten Anda. Impressions adalah TOTAL berapa kali konten tersebut tampil di layar (1 orang melihat 3 kali = 1 Reach, 3 Impressions).',
+        example: 'Reach tinggi menandakan perluasan audiens baru; Impressions jauh lebih tinggi dari Reach berarti konten ditonton berulang.'
+      },
+      {
+        term: 'Retention / Watch Time',
+        cat: 'Algoritma & Metrik',
+        meaning: 'Seberapa lama penonton bertahan menyaksikan video Anda sebelum menggulir pergi. Merupakan salah satu sinyal terkuat untuk mendorong distribusi video pendek.',
+        example: 'Video 25 detik dengan rata-rata tonton 21 detik punya sinyal retensi sangat kuat.'
+      },
+      {
+        term: 'Save Rate & Share Rate',
+        cat: 'Algoritma & Metrik',
+        meaning: 'Persentase orang yang menyimpan (Saves ÷ Reach × 100%) atau membagikan konten (Shares ÷ Reach × 100%). Indikator terkuat apakah konten bernilai edukatif atau relatable.',
+        example: 'Save Rate > 2–3% pada konten edukasi menunjukkan materi dianggap penting untuk disimpan.'
+      },
+      {
+        term: 'CTR (Click-Through Rate)',
+        cat: 'Algoritma & Metrik',
+        meaning: 'Persentase orang yang mengklik judul/tautan Anda dibandingkan total orang yang melihatnya. Sangat penting di SEO Google, thumbnail YouTube, dan link bio.',
+        example: 'Dari 1.000 tampilan di Google, 80 orang mengklik = CTR 8%.'
+      },
+      {
+        term: 'Outlier Content',
+        cat: 'Algoritma & Metrik',
+        meaning: 'Konten di sebuah akun yang performanya (views/shares) melonjak jauh di atas rata-rata konten lain di akun tersebut (misal 3× hingga 10× lipat).',
+        example: 'Akun rata-rata 1.500 views, lalu satu videonya tembus 35.000 views—itulah outlier yang layak dibedah polanya.'
+      },
+      {
+        term: 'Vanity Metrics',
+        cat: 'Algoritma & Metrik',
+        meaning: 'Angka statistik yang terlihat keren di permukaan (seperti jumlah likes atau followers pasif) tetapi tidak selalu berbanding lurus dengan tujuan bisnis atau konversi nyata.',
+        example: 'Mendapat 2.000 likes dari luar kota padahal target utamanya adalah pendaftar lokal.'
+      },
+
+      // Kategori: Funnel & Strategi
+      {
+        term: 'Content Funnel (TOFU–MOFU–BOFU)',
+        cat: 'Funnel & Strategi',
+        meaning: 'Perjalanan bertahap audiens dari yang awalnya tidak kenal (TOFU/Awareness), mulai percaya & menimbang (MOFU/Consideration), hingga mengambil tindakan daftar/beli (BOFU/Conversion).',
+        example: 'TOFU: Reels relatable → MOFU: Cerita alumni & FAQ → BOFU: Panduan daftar & link WA.'
+      },
+      {
+        term: 'Lead & Conversion Rate',
+        cat: 'Funnel & Strategi',
+        meaning: 'Lead adalah calon pelanggan/pendaftar yang sudah menunjukkan minat (klik link bio, chat WA, isi formulir). Conversion Rate adalah persentase audiens yang akhirnya benar-benar mendaftar/membeli.',
+        example: 'Dari 50 orang yang chat WA, 15 orang mendaftar resmi = Conversion Rate 30%.'
+      },
+      {
+        term: 'A/B Testing (Split Test)',
+        cat: 'Funnel & Strategi',
+        meaning: 'Eksperimen terkontrol dengan membandingkan 2 versi konten yang hanya berbeda pada SATU variabel (misal beda Hook saja) untuk membuktikan mana yang bekerja lebih baik secara data.',
+        example: 'Topik & isi sama persis, tetapi Video A pakai Hook pertanyaan dan Video B pakai Hook kontras paradoks.'
+      },
+      {
+        term: 'Reverse Engineering',
+        cat: 'Funnel & Strategi',
+        meaning: 'Teknik membedah mundur sebuah konten sukses (dari kompetitor/niche serupa) untuk memahami struktur hook, alur naskah, dan pemicu emosinya, lalu mengadaptasinya dengan keaslian brand Anda.',
+        example: 'Bukan menjiplak kata-katanya, melainkan meminjam pola format dan struktur alurnya.'
+      },
+      {
+        term: 'Brand Guidelines',
+        cat: 'Funnel & Strategi',
+        meaning: 'Panduan tertulis (cukup 1 halaman) berisi kode warna, jenis huruf (font), gaya bahasa (tone of voice), dan aturan visual agar tampilan akun selalu konsisten meski dikerjakan tim berbeda.',
+        example: 'Warna utama Biru #2563eb, font Inter, sapaan hangat & edukatif tanpa bahasa kaku.'
+      },
+      {
+        term: 'SOP (Standard Operating Procedure)',
+        cat: 'Funnel & Strategi',
+        meaning: 'Urutan langkah kerja baku tertulis dari riset ide hingga balas komentar/DM agar operasional konten tetap berjalan mulus dan tidak macet saat satu orang berhalangan.',
+        example: 'SOP Community Management: wajib membalas komentar & DM dalam 60 menit pertama setelah upload.'
+      }
+    ];
+
+    // =========================================================================
+    // DATA KURIKULUM LENGKAP (BAB 1 PEMULA, BAB 2 EXPERT, BAB 3 PROFESIONAL)
+    // =========================================================================
+    const CURRICULUM = [
+      {
+        id: 'bab1',
+        number: 1,
+        level: 'Pemula',
+        badgeColor: 'emerald',
+        title: 'Membangun Fondasi, Konsistensi & Dasar SEO',
+        goal: 'Memahami pengertian mendasar seputar identitas akun, pilar konten, struktur dasar konten, dasar SEO agar akun mudah ditemukan lewat pencarian, serta sistem kerja anti-burnout.',
+        lessons: [
+          {
+            id: 'b1_1',
+            code: '1.1',
+            title: 'Menentukan Niche & Target Audiens',
+            definition: 'Niche adalah fokus topik utama yang spesifik untuk kelompok audiens tertentu, sedangkan Audience Persona adalah gambaran detail mengenai keresahan, impian, dan gaya bahasa audiens ideal Anda.',
+            summary: 'Niche membuat orang langsung paham mengapa mereka harus mengikuti akun Anda dan membantu algoritma mencarikan penonton yang tepat.',
+            points: [
+              { label: 'Rumus Niche', text: 'Topik Utama + Target Audiens Spesifik + Sudut Pandang (Angle).' },
+              { label: 'Kesalahan Umum Pemula', text: 'Membahas semua hal agar "semua orang suka". Faktanya, konten untuk semua orang biasanya tidak menarik perhatian siapa pun.' },
+              { label: 'Audience Persona (3 Pertanyaan Wajib)', text: '(1) Apa masalah/keresahan terbesar mereka? (2) Apa impian/tujuan yang ingin dicapai? (3) Bahasa & gaya komunikasi apa yang akrab di telinga mereka?' }
+            ],
+            callout: 'Tip Konsultan: Jangan mulai dengan "target saya semua umur". Semakin spesifik sudut pandang Anda, semakin cepat algoritma mencarikan penonton yang tepat.'
+          },
+          {
+            id: 'b1_2',
+            code: '1.2',
+            title: 'Merancang Content Pillars (Pilar Konten)',
+            definition: 'Content Pillars adalah 3–4 kategori topik utama yang menjadi kerangka besar isi konten sebuah akun agar jadwal tayang terarah, bervariasi, dan tidak membosankan.',
+            summary: 'Membagi topik ke dalam 4 pilar menjaga feed tetap bernilai dan tidak terasa seperti brosur iklan terus-menerus.',
+            widget: 'pillars',
+            points: [
+              { label: 'Edukasi / Value (40%)', text: 'Memberi solusi, tips, atau wawasan baru. Tujuan: dianggap bermanfaat → meningkatkan Saves.' },
+              { label: 'Social Proof / Inspirasi (25%)', text: 'Testimoni, cerita nyata, progres, prestasi. Tujuan: membangun rasa percaya → Trust.' },
+              { label: 'Relatable / Hiburan (20%)', text: 'Keseharian (behind the scenes), humor ringan, tren relevan. Tujuan: akrab & mudah dibagikan → Shares.' },
+              { label: 'Promosi / Konversi (15%)', text: 'Penawaran, info pendaftaran/produk, soft-selling. Tujuan: tindakan nyata → Klik Bio / DM.' }
+            ]
+          },
+          {
+            id: 'b1_3',
+            code: '1.3',
+            title: 'Anatomi Konten Dasar (Hook – Isi – CTA)',
+            definition: 'Anatomi konten adalah kerangka susunan pesan yang terdiri dari Hook (penahan perhatian awal), Body/Isi (nilai utama), dan CTA/Call to Action (instruksi penutup).',
+            summary: 'Setiap konten (Reels maupun Carousel) minimal harus memiliki 3 bagian jelas ini agar pesan tersampaikan sampai habis.',
+            points: [
+              { label: 'Hook (Pancingan)', text: '3 detik pertama video atau kalimat besar di Slide 1. Tugasnya hanya satu: menghentikan jempol audiens agar tidak scroll.' },
+              { label: 'Isi (Body / Value)', text: 'Penjelasan inti yang ringkas, langsung menjawab janji pada hook, tidak bertele-tele.' },
+              { label: 'CTA Tunggal (Call to Action)', text: 'Satu instruksi penutup yang jelas. Hindari meminta "Like, komen, share, dan klik link bio" sekaligus karena memicu kebingungan (decision fatigue).' }
+            ]
+          },
+          {
+            id: 'b1_4',
+            code: '1.4',
+            title: 'Sistem Batching & Kalender Konten Dasar',
+            definition: 'Batching adalah teknik kerja borongan dengan menyatukan pekerjaan sejenis dalam satu sesi, sedangkan Kalender Konten adalah peta jadwal publikasi terencana.',
+            summary: 'Mengganti kebiasaan "kebut semalam" dengan sistem batching agar konsisten tayang 3–4 kali seminggu tanpa stres.',
+            points: [
+              { label: 'Batching (Kerja Borongan)', text: 'Memisahkan waktu kerja berdasarkan jenis aktivitas (misal: Senin khusus riset & tulis 4 naskah; Selasa khusus rekam video; Rabu khusus editing & desain).' },
+              { label: 'Kalender Konten', text: 'Jadwal sederhana (Tanggal, Judul, Pilar, Format, Status Tahapan) untuk memastikan konsistensi 3–4 kali posting per minggu dengan proporsi pilar seimbang.' }
+            ]
+          },
+          {
+            id: 'b1_5',
+            code: '1.5',
+            title: 'Pengenalan Dasar SEO & Social SEO',
+            definition: 'SEO (Search Engine Optimization) adalah cara mengoptimalkan konten/website agar muncul di peringkat atas hasil pencarian organik (tanpa iklan). Social SEO adalah penerapan prinsip tersebut di kolom pencarian Instagram, TikTok, dan YouTube.',
+            summary: 'Saat ini orang tidak hanya mencari informasi di Google, tetapi juga langsung mengetik pertanyaan di kolom pencarian TikTok & Instagram.',
+            points: [
+              { label: 'Apa itu Keyword (Kata Kunci)?', text: 'Kata atau frasa yang diketik pengguna saat mencari sesuatu. Bedakan Short-Tail (pendek & umum, misal: "SMK") dengan Long-Tail (spesifik & lebih mudah menang, misal: "tips memilih jurusan SMK di Gunungkidul").' },
+              { label: 'Apa itu Search Intent (Niat Pencarian)?', text: 'Alasan orang mencari sebuah kata kunci: (1) Informational (ingin tahu/tips), (2) Navigational (cari akun/brand tertentu), (3) Commercial (membandingkan pilihan), (4) Transactional (siap daftar/beli).' },
+              { label: 'Profile SEO Dasar (Wajib Rapi)', text: 'Masukkan kata kunci utama di kolom Nama (Display Name) akun—bukan hanya username—dan 1 kalimat Bio yang menjelaskan siapa Anda, membantu siapa, dan lokasinya (jika lokal).' }
+            ],
+            callout: 'Contoh Profile SEO: Username "@smkdarulquran" dengan Display Name "SMK Darul Qur\'an Wonosari | Sekolah Vokasi & Tahfidz" jauh lebih mudah ditemukan saat orang tua mengetik "SMK Wonosari" dibanding sekadar menulis singkatan.'
+          }
+        ],
+        indicators: [
+          {
+            id: 'ind_b1_1',
+            aspect: 'Niche',
+            pass: 'Mampu menuliskan identitas akun dalam 1 kalimat spesifik (siapa targetnya & apa manfaatnya).',
+            fail: 'Masih menjawab "target saya semua umur" atau topik masih campur aduk tanpa benang merah.'
+          },
+          {
+            id: 'ind_b1_2',
+            aspect: 'Content Pillars',
+            pass: 'Punya 3–4 pilar dengan proporsi jelas; porsi promosi tidak lebih dari 20%.',
+            fail: 'Isi feed didominasi poster pengumuman/jualan (>50%) atau bingung besok mau posting apa.'
+          },
+          {
+            id: 'ind_b1_3',
+            aspect: 'Struktur Konten',
+            pass: 'Setiap draf konten selalu memiliki Hook terpisah, Isi ringkas, dan 1 CTA spesifik.',
+            fail: 'Video/slide langsung masuk ke salam formal panjang tanpa hook, atau punya banyak CTA sekaligus.'
+          },
+          {
+            id: 'ind_b1_4',
+            aspect: 'Alur Kerja',
+            pass: 'Mampu menerapkan batching (minimal menyusun 3 draf sekaligus) dan mengisi kalender mingguan.',
+            fail: 'Masih panik di pagi hari memikirkan konten untuk diunggah sore harinya (kebut semalam).'
+          },
+          {
+            id: 'ind_b1_5',
+            aspect: 'Dasar SEO & Profil',
+            pass: 'Display Name & Bio sudah memuat kata kunci utama + lokasi/spesialisasi, serta paham bedanya Short-Tail vs Long-Tail Keyword.',
+            fail: 'Nama profil hanya berisi singkatan/emoji tanpa kata kunci dan belum memahami cara audiens mencari akun lewat kotak pencarian.'
+          }
+        ],
+        mcqs: [
+          {
+            id: 'q1_1',
+            question: 'Manakah rumusan niche di bawah ini yang paling kuat untuk fondasi akun baru?',
+            options: [
+              'Akun tentang pendidikan, motivasi hidup, dan berita viral terbaru.',
+              'Akun tentang tips memilih jurusan SMK dan kehidupan keseharian santri modern untuk pelajar SMP & orang tua.',
+              'Akun sekolah yang berisi dokumentasi rapat, ucapan hari besar, dan iklan pendaftaran.',
+              'Akun hiburan anak muda yang kadang-kadang juga jualan produk.'
+            ],
+            correct: 1,
+            explanation: 'Opsi B memenuhi rumus Niche lengkap: Topik Utama (tips jurusan & keseharian santri modern) + Target Audiens Spesifik (pelajar SMP & orang tua) + Sudut Pandang yang jelas.'
+          },
+          {
+            id: 'q1_2',
+            question: 'Sebuah akun mengunggah 10 konten dalam 2 minggu: 7 konten poster promo/pendaftaran, 2 ucapan hari besar, dan 1 video kegiatan. Berdasarkan prinsip Content Pillars, apa dampak paling mungkin terjadi?',
+            options: [
+              'Penjualan/pendaftaran langsung melonjak karena audiens sering melihat iklan.',
+              'Algoritma akan menyukai akun karena sangat fokus pada satu jenis konten.',
+              'Audiens merasa bosan dan menganggap akun hanya seperti papan iklan sehingga reach & engagement rendah.',
+              'Tidak ada dampaknya selama desain posternya rapi dan beresolusi tinggi.'
+            ],
+            correct: 2,
+            explanation: 'Porsi promosi 70% jauh melampaui batas ideal (15–20%). Tanpa edukasi, social proof, dan konten relatable, audiens akan mengabaikan feed karena terasa seperti papan iklan.'
+          },
+          {
+            id: 'q1_3',
+            question: 'Mengapa seorang konsultan menyarankan penggunaan CTA Tunggal di akhir konten?',
+            options: [
+              'Agar caption terlihat lebih pendek dan rapi.',
+              'Karena terlalu banyak pilihan instruksi menciptakan kebingungan (decision fatigue), sehingga audiens cenderung tidak melakukan tindakan apa pun.',
+              'Karena Instagram akan membatasi jangkauan jika terdapat lebih dari satu kalimat ajakan.',
+              'Agar audiens terpaksa membaca ulang konten dari awal.'
+            ],
+            correct: 1,
+            explanation: 'Secara psikologis, memberikan terlalu banyak instruksi sekaligus (like, komen, share, klik bio) memicu decision fatigue—audiens jadi bingung memilih dan akhirnya langsung scroll.'
+          },
+          {
+            id: 'q1_4',
+            question: 'Apa manfaat utama dari sistem produksi Batching dibanding membuat 1 konten dari awal sampai upload setiap hari?',
+            options: [
+              'Mengurangi kelelahan pergantian fokus otak (context switching), menghemat waktu, dan menjaga konsistensi jadwal.',
+              'Memastikan semua konten yang dibuat pasti masuk FYP atau Explore.',
+              'Menghilangkan kebutuhan akan kalender konten dan riset ide.',
+              'Membuat kualitas video menjadi otomatis setara produksi bioskop.'
+            ],
+            correct: 0,
+            explanation: 'Otak butuh energi besar tiap kali berpindah mode dari menulis ke merekam lalu mengedit. Batching menyatukan tugas sejenis sehingga lebih cepat, rapi, dan mencegah burnout.'
+          },
+          {
+            id: 'q1_5',
+            question: 'Manakah contoh Long-Tail Keyword dengan Search Intent "Informational" yang paling tepat untuk mulai memenangkan pencarian organik?',
+            options: [
+              '"Sekolah" (1 kata sangat umum).',
+              '"Tips memilih jurusan SMK sesuai minat untuk lulusan SMP".',
+              '"#fyp #viral #trending".',
+              '"Beli sepatu murah sekarang diskon 50%".'
+            ],
+            correct: 1,
+            explanation: 'Long-Tail Keyword berisi frasa lebih panjang dan spesifik sehingga persaingannya lebih ringan. Kata "Tips memilih..." menandakan Search Intent Informational (pengguna sedang mencari panduan/jawaban).'
+          }
+        ],
+        caseStudy: {
+          scenario: 'Bayangkan Anda mengelola sebuah akun edukasi/sekolah yang selama ini Slide 1 carousel-nya selalu bertuliskan: "Halo semuanya! Kali ini kami ingin berbagi informasi mengenai cara belajar efektif." dan ditutup dengan: "Jangan lupa like, komen pendapat kalian, bagikan ke teman, follow akun ini, dan klik link di bio ya!"',
+          fields: [
+            { id: 'mistakes', label: '1. Identifikasi 2 kesalahan fundamental dari konten tersebut', placeholder: 'Contoh: (1) Slide 1 terlalu formal tanpa hook... (2) CTA menumpuk...' },
+            { id: 'hook', label: '2. Tulis ulang 1 kalimat Hook baru yang kuat untuk Slide 1', placeholder: 'Tulis kalimat pembuka singkat yang langsung menyentuh masalah audiens...' },
+            { id: 'cta', label: '3. Tulis ulang 1 CTA Tunggal yang paling cocok untuk pilar Edukasi', placeholder: 'Contoh: Simpan postingan ini...' }
+          ],
+          modelAnswer: [
+            { title: '2 Kesalahan Fundamental', text: '(1) Slide 1 terlalu formal/membosankan tanpa hook penahan scroll; (2) CTA terlalu banyak sekaligus (like, komen, share, follow, klik bio) sehingga memicu kebingungan.' },
+            { title: 'Contoh Hook Kuat', text: '"Belajar 3 jam tapi nggak ada yang nempel? Mungkin ini salahnya."' },
+            { title: 'Contoh CTA Tunggal Edukasi', text: '"Simpan postingan ini buat panduan belajar nanti malam!"' }
+          ],
+          rubric: [
+            { id: 'r1_1', label: 'Saya berhasil menyebutkan 2 kesalahan (tanpa hook di Slide 1 & CTA terlalu banyak).', points: 10 },
+            { id: 'r1_2', label: 'Hook baru saya singkat, langsung menyentuh masalah/kontras, dan memancing penasaran.', points: 15 },
+            { id: 'r1_3', label: 'CTA baru saya hanya berisi 1 instruksi spesifik yang cocok untuk konten Edukasi (misal: Simpan/Share).', points: 15 }
+          ]
+        }
+      },
+      {
+        id: 'bab2',
+        number: 2,
+        level: 'Expert',
+        badgeColor: 'blue',
+        title: 'Psikologi Audiens, Retensi, On-Page & Social SEO',
+        goal: 'Mengubah konten yang sekadar rapi menjadi konten ber-retensi tinggi (high retention), teroptimasi secara On-Page & Social SEO agar terus ditemukan lewat pencarian, serta mampu didiagnosa memakai data metrik.',
+        lessons: [
+          {
+            id: 'b2_1',
+            code: '2.1',
+            title: 'Riset Ide & Kata Kunci Berbasis Data (Bukan Asumsi)',
+            definition: 'Riset berbasis data adalah proses memvalidasi ide konten dan kata kunci menggunakan bukti pencarian nyata, performa outlier kompetitor, serta pertanyaan asli audiens—bukan sekadar tebakan pribadi.',
+            summary: 'Berhenti menebak apa yang disukai audiens; validasi ide menggunakan bukti nyata dari perilaku pencarian & interaksi.',
+            points: [
+              { label: 'Reverse Engineering Kompetitor', text: 'Cari 3–5 akun di niche sama, temukan konten outlier (views jauh di atas rata-rata), bedah pola format + 3 detik pertama + emosinya, lalu adaptasi dengan sudut pandang Anda.' },
+              { label: 'Search & Autocomplete Mining', text: 'Ketik kata kunci utama di kolom pencarian Google, TikTok, Instagram, atau YouTube. Saran pencarian otomatis (dan fitur "People Also Ask" di Google) adalah pertanyaan paling mendesak dari audiens.' },
+              { label: 'Comment & DM Mining', text: 'Pertanyaan yang berulang kali muncul di komentar, DM, atau WhatsApp adalah bahan konten sekaligus ide Long-Tail Keyword dengan relevansi tertinggi.' }
+            ]
+          },
+          {
+            id: 'b2_2',
+            code: '2.2',
+            title: 'Psikologi Hook 3 Lapis & Retensi',
+            definition: 'Retensi (Watch Time) adalah seberapa lama audiens bertahan menyimak konten sebelum menggulir pergi. Hook 3 lapis menggabungkan rangsangan visual, teks, dan verbal sekaligus di 3 detik pertama.',
+            summary: 'Di era video pendek, hook bekerja lewat 3 lapis bersamaan dalam 3 detik pertama untuk mengunci perhatian.',
+            points: [
+              { label: '1. Visual Hook', text: 'Gerakan kamera, ekspresi wajah, objek kontras, atau pergantian adegan cepat di detik ke-0 hingga ke-2.' },
+              { label: '2. Text Hook', text: 'Teks singkat di layar (maksimal 5–8 kata) dengan kontras warna agar langsung terbaca bahkan saat suara dimatikan.' },
+              { label: '3. Verbal Hook', text: 'Kalimat pembuka yang memicu rasa penasaran (Curiosity Gap) atau Kontras Paradoks. Contoh: "Semakin sering disuruh belajar, justru semakin malas—ini alasannya."' }
+            ]
+          },
+          {
+            id: 'b2_3',
+            code: '2.3',
+            title: 'Kerangka Copywriting & Storytelling',
+            definition: 'Copywriting adalah teknik menyusun pesan persuasif agar pembaca merasa dipahami lalu tergerak bertindak; Storytelling adalah penyampaian pesan lewat alur cerita yang memicu emosi.',
+            summary: 'Gunakan struktur teruji agar audiens bertahan menyimak hingga detik atau slide terakhir.',
+            points: [
+              { label: 'PAS (Problem – Agitate – Solution)', text: 'Mulai dari masalah → perdalam dampak/rasa sakitnya → berikan solusi konkret. Sangat ampuh untuk Edukasi & Carousel.' },
+              { label: 'AIDA (Attention – Interest – Desire – Action)', text: 'Tarik perhatian → beri fakta menarik → tunjukkan manfaat/hasil → arahkan aksi. Kuat untuk Social Proof & Soft-Selling.' },
+              { label: 'Open Loop (Untuk Video)', text: 'Lempar satu pertanyaan/janji di awal yang jawabannya baru dibuka di akhir video (misal: "Nomor 3 yang paling sering bikin gagal...").' }
+            ]
+          },
+          {
+            id: 'b2_4',
+            code: '2.4',
+            title: 'Optimasi On-Page SEO & Social SEO (Mesin Pencari)',
+            definition: 'On-Page SEO adalah optimasi elemen di dalam halaman web/artikel (Title Tag, Meta Description, Heading H1–H3, Alt Text, Internal Link), sedangkan Social SEO mengoptimasi 4 sinyal pencarian di dalam postingan sosmed.',
+            summary: 'Optimasi SEO membuat konten Anda tetap mendatangkan penonton baru berminggu-minggu bahkan bertahun-tahun setelah tayang (evergreen traffic).',
+            widget: 'seo_preview',
+            points: [
+              { label: '4 Titik Social SEO (Instagram / TikTok / YouTube)', text: '(1) On-Screen Text di 3 detik pertama / Slide 1; (2) 2 baris pertama Caption sebelum tombol "more"; (3) Kata kunci yang diucapkan jelas di audio/subtitle; (4) Alt Text gambar & 3–5 hashtag spesifik (hindari spam 30 hashtag acak).' },
+              { label: 'Elemen Wajib On-Page SEO (Website / Blog)', text: 'Title Tag (50–60 karakter memuat keyword utama), Meta Description (120–155 karakter yang memancing klik/CTR), Struktur Heading rapi (1 H1 untuk judul utama, H2–H3 untuk subtopik), serta URL pendek dan bersih.' },
+              { label: 'Hindari Keyword Stuffing', text: 'Jangan mengulang kata kunci secara paksa dan kaku. Tulis kalimat yang natural bagi manusia; mesin pencari modern menilai konteks makna (Semantic/LSI Keywords), bukan sekadar menghitung jumlah pengulangan kata.' }
+            ],
+            callout: 'Perbedaan Utama: Konten tren/viral biasanya ramai 2–3 hari lalu tenggelam. Konten yang dioptimasi dengan SEO (Web maupun Social SEO) terus dicari orang secara konsisten setiap bulan.'
+          },
+          {
+            id: 'b2_5',
+            code: '2.5',
+            title: 'Membaca Metrik Diagnostik (Alat Diagnosa)',
+            definition: 'Metrik Diagnostik adalah angka statistik (Reach, Impressions, Watch Time, CTR, Save Rate, Share Rate) yang dipakai untuk menemukan titik kelemahan spesifik sebuah konten secara objektif.',
+            summary: 'Jangan cuma mengejar Likes. Gunakan metrik untuk mendiagnosa letak kelemahan konten.',
+            widget: 'calculator',
+            points: [
+              { label: 'Reach vs Impressions', text: 'Reach = jumlah akun unik yang melihat; Impressions = total berapa kali konten tampil di layar. Reach rendah menandakan Hook atau topik kurang menarik perhatian audiens baru.' },
+              { label: 'Views Tinggi, tapi Watch Time Anjlok <3 Detik', text: 'Hook tidak nyambung dengan isi (clickbait), tempo terlalu lambat, atau audio/visual kurang nyaman.' },
+              { label: 'Save Rate (Saves ÷ Reach × 100%)', text: 'Patokan sehat umumnya > 2% – 3% untuk konten edukasi. Menandakan konten dinilai penting untuk dibaca ulang.' },
+              { label: 'Share Rate (Shares ÷ Reach × 100%)', text: 'Menandakan konten sangat relatable, emosional, atau bernilai tinggi untuk dikirimkan ke teman/keluarga.' }
+            ]
+          }
+        ],
+        indicators: [
+          {
+            id: 'ind_b2_1',
+            aspect: 'Riset Ide & Keyword',
+            pass: 'Ide konten lahir dari analisis outlier kompetitor, riset kata kunci (autocomplete/PAA), atau pertanyaan nyata audiens.',
+            fail: 'Ide masih murni berdasarkan selera pribadi ("kayaknya ini bagus deh") tanpa validasi data.'
+          },
+          {
+            id: 'ind_b2_2',
+            aspect: 'Hook & Copywriting',
+            pass: 'Mampu mengombinasikan Visual + Text + Verbal Hook serta menulis naskah dengan kerangka PAS/AIDA secara sadar.',
+            fail: 'Masih kesulitan membedakan isi hook dengan judul berita; naskah masih datar dan bertele-tele.'
+          },
+          {
+            id: 'ind_b2_3',
+            aspect: 'On-Page & Social SEO',
+            pass: 'Kata kunci utama tertanam natural di Title/On-Screen Text, 2 baris awal Caption/Meta Description, Alt Text, dan 3–5 hashtag relevan tanpa keyword stuffing.',
+            fail: 'Caption hanya berisi emoji, satu kata singkat, keyword diulang-ulang secara kaku, atau penuh hashtag acak (#fyp #viral).'
+          },
+          {
+            id: 'ind_b2_4',
+            aspect: 'Diagnosa Metrik',
+            pass: 'Mampu mendiagnosa letak kelemahan konten hanya dari membaca kombinasi data Reach, Retention, CTR, Saves, dan Shares.',
+            fail: 'Hanya mengejar Likes dan menyalahkan "algoritma lagi jelek / kena shadowban" saat views sepi.'
+          }
+        ],
+        mcqs: [
+          {
+            id: 'q2_1',
+            question: 'Sebuah video Reels mendapatkan 12.000 Views, tetapi rata-rata waktu tonton (average watch time) hanya 2,5 detik dari durasi video 35 detik, serta jumlah Saves sangat rendah. Diagnosa mana yang paling tepat?',
+            options: [
+              'Jam upload salah, seharusnya diunggah tengah malam.',
+              'Hook awal cukup memancing berhenti sebentar, tetapi transisi ke isi terlalu lambat atau tidak memenuhi ekspektasi hook sehingga penonton langsung pergi.',
+              'Jumlah hashtag yang dipasang kurang dari 20 buah.',
+              'Video perlu langsung dihapus agar tidak merusak akun.'
+            ],
+            correct: 1,
+            explanation: 'Views 12.000 membuktikan video sempat terdistribusi dan dilihat, namun drop-off di 2,5 detik menandakan masalah retensi awal (transisi lambat, pembukaan bertele-tele, atau isi tidak sesuai janji hook).'
+          },
+          {
+            id: 'q2_2',
+            question: 'Sebuah carousel edukasi meraih 3.000 Reach, 150 Saves, dan 15 Shares. Berapa Save Rate-nya dan apa artinya?',
+            options: [
+              '0,5% — konten gagal total dan harus dihindari.',
+              '5% — sangat kuat; audiens menilai isinya sangat bermanfaat untuk dibaca ulang, meski masih bisa diperkuat sisi relatable-nya agar lebih banyak dibagikan (Shares).',
+              '15% — konten hanya dilihat oleh followers lama.',
+              'Tidak bisa dihitung karena jumlah Likes tidak disebutkan.'
+            ],
+            correct: 1,
+            explanation: 'Save Rate = (150 ÷ 3.000) × 100% = 5%. Angka ini jauh di atas patokan sehat edukasi (2–3%), sementara Share Rate-nya 0,5% (15 ÷ 3.000) yang masih punya ruang ditingkatkan.'
+          },
+          {
+            id: 'q2_3',
+            question: 'Dalam metode Reverse Engineering kompetitor, langkah mana yang merupakan praktik terbaik seorang konsultan?',
+            options: [
+              'Mengunduh ulang video viral kompetitor lalu mengunggahnya kembali tanpa diubah.',
+              'Memilih konten yang paling banyak likes-nya dari akun artis terkenal di luar niche.',
+              'Mengidentifikasi konten outlier di niche serupa, membedah pola hook + struktur + formatnya, lalu memproduksi ulang dengan cerita dan sudut pandang unik milik sendiri.',
+              'Meniru persis jadwal jam tayang kompetitor tanpa mengubah kualitas isi konten.'
+            ],
+            correct: 2,
+            explanation: 'Reverse engineering bukan menjiplak, melainkan membedah struktur psikologis dari konten outlier di niche sejenis lalu menerapkannya dengan keaslian cerita dan konteks brand Anda.'
+          },
+          {
+            id: 'q2_4',
+            question: 'Di mana penempatan kata kunci Social SEO yang paling berdampak untuk membantu konten ditemukan lewat fitur pencarian Instagram/TikTok?',
+            options: [
+              'Di komentar paling bawah setelah 3 hari tayang.',
+              'Hanya di nama file video sebelum di-upload.',
+              'Di teks layar (on-screen text), 2 baris pertama caption, audio yang diucapkan, Alt Text, dan 3–5 hashtag spesifik.',
+              'Di kolom bio saja tanpa perlu dimasukkan ke dalam konten.'
+            ],
+            correct: 2,
+            explanation: 'AI mesin pencari Instagram dan TikTok memindai teks di layar, transkrip suara/audio, kalimat awal caption, Alt Text, serta hashtag spesifik untuk mengelompokkan topik konten.'
+          },
+          {
+            id: 'q2_5',
+            question: 'Dalam praktik On-Page SEO pada artikel website/blog, manakah kebiasaan yang SALAH dan justru dapat menurunkan peringkat atau rasio klik (CTR)?',
+            options: [
+              'Membuat Title Tag 55 karakter yang memuat kata kunci utama secara natural.',
+              'Menulis Meta Description 140 karakter yang merangkum manfaat artikel.',
+              'Melakukan Keyword Stuffing (mengulang kata kunci yang sama 15 kali dalam 1 paragraf secara paksa) dan membiarkan gambar tanpa Alt Text.',
+              'Menggunakan struktur Heading H1 untuk judul utama dan H2–H3 untuk subjudul.'
+            ],
+            correct: 2,
+            explanation: 'Keyword Stuffing dianggap spam oleh mesin pencari modern dan membuat pembaca tidak nyaman, sementara Alt Text penting untuk konteks gambar di Google Images maupun aksesibilitas.'
+          }
+        ],
+        caseStudy: {
+          scenario: 'Anda diminta merombak naskah Reels berdurasi 30 detik dengan topik: "Banyak siswa lulusan SMP bingung memilih antara masuk SMA/MA atau SMK". Susun kerangka naskah singkat menggunakan metode PAS (Problem – Agitate – Solution).',
+          fields: [
+            { id: 'textHook', label: '1a. Text Hook di layar (Maksimal 8 kata!)', placeholder: 'Contoh: Salah pilih jurusan = nyesel 3 tahun?', maxWords: 8 },
+            { id: 'visualHook', label: '1b. Visual Hook (Adegan apa yang tampil di 3 detik pertama?)', placeholder: 'Contoh: Siswa memegang dua papan bertuliskan SMA dan SMK dengan ekspresi bingung...' },
+            { id: 'problem', label: '2. Problem (1–2 kalimat masalah nyata audiens)', placeholder: 'Gambarkan kebingungan lulusan SMP saat memilih sekolah lanjutan...' },
+            { id: 'agitate', label: '3. Agitate (1–2 kalimat dampak jika salah pilih)', placeholder: 'Apa akibatnya kalau asal ikut teman tanpa tahu tujuan?' },
+            { id: 'solution', label: '4. Solution (2–3 poin solusi praktis + 1 CTA Tunggal)', placeholder: 'Berikan kriteria memilih yang konkret + tutup dengan 1 CTA...' }
+          ],
+          modelAnswer: [
+            { title: 'Text & Visual Hook', text: 'Text (6 kata): "Salah pilih sekolah = nyesel 3 tahun?" | Visual: Siswa berdiri di persimpangan memegang 2 papan bertuliskan "SMA/MA" dan "SMK" dengan ekspresi bingung.' },
+            { title: 'Problem & Agitate', text: 'Problem: Banyak anak SMP pilih sekolah cuma karena ikut-ikutan teman. Agitate: Akibatnya di kelas 11 mulai kehilangan semangat belajar, nilai turun, dan makin bingung saat lulus nanti.' },
+            { title: 'Solution + 1 CTA', text: 'Solution: Cek 2 hal ini: (1) Target setelah lulus—fokus kuliah akademik (SMA/MA) atau siap skill praktik/kerja + tetap bisa kuliah (SMK); (2) Gaya belajarmu lebih nyaman teori atau praktik langsung. | CTA: "Simpan video ini & diskusikan bareng orang tua malam ini!"' }
+          ],
+          rubric: [
+            { id: 'r2_1', label: 'Text Hook saya maksimal 8 kata dan dilengkapi deskripsi adegan Visual Hook yang konkret.', points: 15 },
+            { id: 'r2_2', label: 'Bagian Problem & Agitate jelas menggambarkan kebingungan siswa serta dampak nyata jika salah pilih.', points: 10 },
+            { id: 'r2_3', label: 'Bagian Solution memberikan 2–3 kriteria praktis dan ditutup dengan 1 CTA Tunggal yang relevan.', points: 15 }
+          ]
+        }
+      },
+      {
+        id: 'bab3',
+        number: 3,
+        level: 'Profesional',
+        badgeColor: 'indigo',
+        title: 'Funnel, Konversi, Sistem Tim & Strategi SEO Lanjutan',
+        goal: 'Menghubungkan konten sosial media & SEO lintas platform langsung dengan tujuan bisnis/institusi (pendaftaran, penjualan, reputasi), membangun sistem tim mandiri, dan mampu melakukan audit strategis.',
+        lessons: [
+          {
+            id: 'b3_1',
+            code: '3.1',
+            title: 'Content Funnel (Mengubah Penonton Jadi Aksi Nyata)',
+            definition: 'Content Funnel adalah pemetaan alur perjalanan audiens secara bertahap mulai dari tahap baru kenal (TOFU), mulai percaya (MOFU), sampai mengambil keputusan daftar atau membeli (BOFU).',
+            summary: 'Views tinggi tidak otomatis menghasilkan pendaftar atau pembeli jika tidak ada jembatan (Funnel).',
+            widget: 'funnel',
+            points: [
+              { label: 'TOFU (Top of Funnel — Awareness)', text: 'Konten untuk orang asing yang belum kenal Anda. Fokus pada topik luas yang relatable & masalah umum. KPI: Reach, Non-Follower Views, Shares.' },
+              { label: 'MOFU (Middle of Funnel — Trust & Consideration)', text: 'Konten untuk orang yang mulai melirik profil Anda. Fokus pada edukasi mendalam, behind the scenes, cerita alumni/klien, & FAQ. KPI: Saves, Profile Visits, Comments, DM.' },
+              { label: 'BOFU (Bottom of Funnel — Conversion)', text: 'Konten dorongan terakhir: penawaran jelas, batas waktu (urgency), bukti hasil, & panduan daftar/beli yang bebas hambatan. KPI: Link Clicks, WA/DM Leads, Konversi.' }
+            ],
+            callout: 'Catatan Konsultan: Pastikan Bio Profil & Link Tujuan (seperti lynk.id atau landing page) selaras dengan janji konten BOFU. Percuma konten keren jika link tujuan membingungkan atau admin lambat merespons.'
+          },
+          {
+            id: 'b3_2',
+            code: '3.2',
+            title: 'Siklus Evaluasi 30 Hari & A/B Testing',
+            definition: 'A/B Testing (Split Test) adalah pengujian ilmiah dengan membandingkan 2 versi konten yang hanya dibedakan pada 1 variabel saja agar tahu pasti faktor penyebab kenaikan performa.',
+            summary: 'Seorang profesional tidak menebak strategi bulan depan; ia menggunakan Audit 30 Hari.',
+            points: [
+              { label: 'Double Down & Repurposing', text: 'Ambil 20% konten terbaik bulan ini, lalu buat seri lanjutan (Part 2) atau ubah formatnya (Carousel tinggi saves dijadikan Reels, atau sebaliknya).' },
+              { label: 'A/B Testing Terukur', text: 'Uji SATU variabel saja pada satu waktu (misal: topik & isi sama, tetapi uji 2 sudut pandang Hook berbeda) agar tahu pasti faktor penyebab perubahan performa.' },
+              { label: 'Kill or Pivot', text: 'Hentikan format/topik yang selama 3–4 kali percobaan berturut-turut gagal memenuhi KPI.' }
+            ]
+          },
+          {
+            id: 'b3_3',
+            code: '3.3',
+            title: 'Sistemasi, SOP Tim & Brand Guidelines',
+            definition: 'SOP (Standard Operating Procedure) adalah panduan alur kerja tertulis yang baku, sedangkan Brand Guidelines adalah aturan identitas visual & gaya bahasa agar akun konsisten meski dikerjakan banyak orang.',
+            summary: 'Agar akun tidak ikut berhenti saat Anda sibuk atau libur, bangun sistem kerja tertulis.',
+            points: [
+              { label: 'Brand Guidelines Ringkas (1 Halaman)', text: 'Berisi 2–3 kode warna utama, 2 jenis font, tone of voice (ramah/hangat/tegas), serta daftar kata yang boleh & tidak boleh dipakai.' },
+              { label: 'Pembagian Peran & SOP Pipeline', text: 'Pisahkan peran secara jelas (meski awalnya dirangkap): Strategist → Scriptwriter → Videografer/Desainer → Uploader & Community Manager (balas komentar/DM < 1 jam pertama).' },
+              { label: 'Content Bank & Asset Library', text: 'Simpan klip B-roll mentah rapi per folder kategori (Suasana Pagi, Kelas Praktik, Wawancara) agar tim bisa merakit konten cepat kapan saja.' }
+            ]
+          },
+          {
+            id: 'b3_4',
+            code: '3.4',
+            title: 'Pola Pikir Konsultan: Dampak vs. Vanity Metrics',
+            definition: 'Vanity Metrics adalah angka yang tampak besar tetapi tidak mencerminkan hasil bisnis (seperti likes pasif), sedangkan Actionable Metrics adalah data yang terhubung langsung ke keputusan & konversi.',
+            summary: 'Saat melapor ke pimpinan atau klien, gunakan struktur Data → Insight → Action Plan.',
+            points: [
+              { label: '1. Data (Fakta Terukur)', text: '"Reach naik 35% dan klik link pendaftaran naik dari 24 menjadi 68 klik."' },
+              { label: '2. Insight (Alasan di Balik Angka)', text: '"Konten perbandingan jurusan dan cerita alumni menyumbang 70% dari total klik tersebut."' },
+              { label: '3. Action Plan (Langkah Bulan Depan)', text: '"Bulan depan kita kurangi konten pengumuman statis dan tambah 4 Reels seri cerita alumni + FAQ biaya."' }
+            ]
+          },
+          {
+            id: 'b3_5',
+            code: '3.5',
+            title: 'Strategi SEO Lanjutan: Technical, Off-Page, E-E-A-T & Omnichannel',
+            definition: 'Technical SEO memastikan situs cepat & mudah diindeks Google; Off-Page SEO membangun reputasi lewat Backlink & sebutan brand; E-E-A-T adalah standar Google menilai kredibilitas nyata pembuat konten.',
+            summary: 'Di level Profesional, sosial media dan website saling menopang untuk mendominasi pencarian lintas platform (Google, Instagram, TikTok, dan YouTube).',
+            points: [
+              { label: 'Technical SEO & Off-Page (Backlink)', text: 'Technical: pastikan halaman tujuan (website/landing page) cepat (<2,5 detik), mobile-friendly, dan HTTPS. Off-Page: bangun Backlink berkualitas (liputan media lokal, direktori resmi, kolaborasi portal pendidikan) & Google Business Profile yang aktif diulas.' },
+              { label: 'Standar E-E-A-T (Experience, Expertise, Authoritativeness, Trust)', text: 'Mesin pencari dan AI memprioritaskan konten yang menunjukkan pengalaman nyata (foto/video asli bukan stok semata), keahlian terverifikasi, otoritas topik, dan kejelasan kontak/identitas.' },
+              { label: 'Topic Cluster & Search Everywhere (Omnichannel)', text: 'Bangun 1 topik induk (Pillar) di website lalu pecah menjadi puluhan konten turunan (Cluster) di artikel, Reels, TikTok, dan YouTube Shorts—serta jawab pertanyaan langsung di paragraf awal agar mudah dikutip AI Search (AEO/GEO).' }
+            ],
+            callout: 'Sinergi Profesional: Saat orang tua melihat Reels Anda di Instagram (TOFU), mereka sering langsung mengecek nama sekolah/brand Anda di Google & Google Maps (MOFU). Jika SEO website, Google Maps, dan sosmed Anda sama-sama rapi, tingkat kepercayaan melonjak drastis!'
+          }
+        ],
+        indicators: [
+          {
+            id: 'ind_b3_1',
+            aspect: 'Content Funnel',
+            pass: 'Mampu memetakan setiap konten ke tahap TOFU, MOFU, atau BOFU beserta KPI-nya masing-masing, serta memastikan alur klik bio/DM mulus.',
+            fail: 'Mengharapkan 1 postingan promosi langsung viral sekaligus mendatangkan banyak pembeli dari penonton baru.'
+          },
+          {
+            id: 'ind_b3_2',
+            aspect: 'Evaluasi & Iterasi',
+            pass: 'Melakukan audit bulanan, mendaur ulang konten terbaik (repurposing), dan menguji variabel secara terukur.',
+            fail: 'Terus-menerus mencari ide baru yang acak setiap bulan tanpa pernah mengecek konten mana yang paling bekerja bulan lalu.'
+          },
+          {
+            id: 'ind_b3_3',
+            aspect: 'Sistem & SOP',
+            pass: 'Memiliki Brand Guidelines, folder aset B-roll rapi, dan pipeline kerja yang bisa langsung dijalankan orang lain.',
+            fail: 'Semua desain, jadwal, dan file mentah hanya ada di kepala/HP satu orang; jika ia libur, akun ikut berhenti total.'
+          },
+          {
+            id: 'ind_b3_4',
+            aspect: 'Pelaporan Strategis',
+            pass: 'Mampu menyusun laporan berbasis Data → Insight → Action Plan yang terhubung ke tujuan utama organisasi/bisnis.',
+            fail: 'Laporan hanya berupa tangkapan layar jumlah followers dan likes tanpa rekomendasi langkah berikutnya.'
+          },
+          {
+            id: 'ind_b3_5',
+            aspect: 'SEO Lanjutan & Omnichannel',
+            pass: 'Menghubungkan konten sosmed dengan halaman web/Google Business Profile yang cepat (Technical SEO), menerapkan E-E-A-T, serta menyusun Topic Cluster lintas platform.',
+            fail: 'Sosial media berdiri sendiri tanpa optimasi Google/website, tautan tujuan lambat dibuka di HP, dan tidak pernah membangun otoritas topik.'
+          }
+        ],
+        mcqs: [
+          {
+            id: 'q3_1',
+            question: 'Sebuah akun mendapatkan 1 video TOFU yang viral hingga 150.000 Views, tetapi jumlah orang yang mendaftar/bertanya lewat WhatsApp hampir nol. Apa analisis konsultan yang paling tepat?',
+            options: [
+              'Konten viral tidak ada gunanya sama sekali untuk bisnis/institusi.',
+              'Wajar jika 1 video TOFU tidak langsung menghasilkan konversi; akun membutuhkan jembatan konten MOFU (membangun kepercayaan & menjawab keraguan) dan BOFU (ajakan jelas + link bio rapi) untuk menangkap audiens baru tersebut.',
+              'Harusnya di 3 detik pertama video TOFU tersebut langsung dipasang harga dan nomor rekening.',
+              'Akun harus segera membeli iklan berbayar tanpa mengubah isi profil.'
+            ],
+            correct: 1,
+            explanation: 'Penonton TOFU baru pertama kali mengenal Anda. Tanpa jembatan MOFU (testimoni, edukasi, FAQ) dan BOFU (penawaran + link bio rapi), trafik viral akan lewat begitu saja.'
+          },
+          {
+            id: 'q3_2',
+            question: 'Manakah contoh A/B Testing yang benar secara metodologi?',
+            options: [
+              'Mengunggah Reels komedi di hari Senin pagi, lalu mengunggah Carousel promosi di hari Jumat malam untuk melihat mana yang lebih bagus.',
+              'Mengunggah 2 video dengan topik dan isi solusi yang sama, format sama, jam tayang serupa, tetapi menggunakan 2 sudut pandang Hook berbeda untuk mengukur mana yang menahan penonton lebih lama.',
+              'Mengubah warna logo, gaya bahasa, topik niche, dan jadwal tayang sekaligus dalam satu minggu.',
+              'Meminta teman-teman sekantor untuk me-like postingan pertama, tapi tidak pada postingan kedua.'
+            ],
+            correct: 1,
+            explanation: 'Prinsip ilmiah A/B Testing adalah mengisolasi SATU variabel pembeda saja (di sini: sudut pandang Hook) sementara variabel lain dibuat seragam agar hasil pengujian valid.'
+          },
+          {
+            id: 'q3_3',
+            question: 'Apa arti dari strategi Content Repurposing yang efektif?',
+            options: [
+              'Mengunggah ulang gambar yang sama persis setiap hari selama seminggu.',
+              'Mengambil 1 konten berkinerja tinggi (misal: Carousel yang saves-nya tinggi) lalu mengemas ulang topiknya menjadi format lain (misal: Reels 45 detik, rangkaian Story Q&A, atau video baru dengan angle berbeda).',
+              'Menyalin konten dari akun lain lalu menempelkan logo sendiri.',
+              'Menghapus konten lama agar feed terlihat kosong.'
+            ],
+            correct: 1,
+            explanation: 'Repurposing melipatgandakan hasil dari ide yang sudah terbukti berhasil di audiens dengan mengemasnya ulang ke format dan sudut pandang baru.'
+          },
+          {
+            id: 'q3_4',
+            question: 'Seorang pimpinan bertanya: "Kenapa bulan ini jumlah postingan kita cuma 12, padahal bulan lalu 20?" Sebagai Social Media Consultant profesional, jawaban mana yang paling tepat?',
+            options: [
+              '"Soalnya kemarin tim lagi capek dan kehabisan ide, Pak."',
+              '"Yang penting kita konsisten ada di Instagram, Pak, jumlah tidak pengaruh."',
+              '"Betul Pak, kami sengaja memangkas 8 poster pengumuman statis yang performanya rendah untuk fokus pada 12 konten berbasis riset. Hasilnya, rata-rata Reach per konten naik 45% dan jumlah klik link pendaftaran meningkat 2 kali lipat dibanding bulan lalu."',
+              '"Baik Pak, bulan depan kami usahakan posting 30 kali sehari biar ramai."'
+            ],
+            correct: 2,
+            explanation: 'Opsi C menggunakan pola pikir Data → Insight → Dampak Nyata. Pimpinan peduli pada hasil strategis (Reach & klik pendaftaran), bukan sekadar banyaknya jumlah poster yang diunggah.'
+          },
+          {
+            id: 'q3_5',
+            question: 'Dalam strategi SEO Lanjutan & E-E-A-T, kombinasi langkah mana yang paling kuat untuk meningkatkan kepercayaan Google sekaligus calon audiens?',
+            options: [
+              'Membeli ribuan backlink otomatis dari situs tidak dikenal dan menyalin artikel dari web lain.',
+              'Menghapus halaman website lalu mengandalkan Instagram Story saja.',
+              'Membangun Topic Cluster dengan dokumentasi pengalaman asli (Experience), mempercepat loading web di HP (Technical SEO), serta mendapatkan liputan/backlink relevan dan ulasan asli di Google Business Profile (Off-Page SEO).',
+              'Memasang warna teks tersembunyi berisi daftar kata kunci di bagian bawah website.'
+            ],
+            correct: 2,
+            explanation: 'Kombinasi Technical SEO (cepat & mobile-friendly), E-E-A-T (bukti pengalaman nyata), Topic Cluster, dan Off-Page SEO organik (backlink relevan + ulasan Google) membangun otoritas jangka panjang yang tahan pembaruan algoritma.'
+          }
+        ],
+        caseStudy: {
+          scenario: 'Sebuah akun institusi/bisnis memiliki 8.000 followers. Selama 30 hari terakhir: Total 16 konten (12 poster pengumuman/promo statis, 4 video dokumentasi acara tanpa hook), rata-rata Reach hanya 400 per konten (95% followers lama), dan Klik Link Bio cuma 5 kali sebulan. Susun rencana perbaikan 30 hari ke depan sebagai Konsultan!',
+          fields: [
+            { id: 'diagnosa', label: '1. Diagnosa Utama (Apa akar masalahnya?)', placeholder: 'Jelaskan mengapa reach terkunci di followers lama dan klik bio sangat rendah...' },
+            { id: 'tofu', label: '2a. Contoh Ide Konten TOFU (Awareness untuk Non-Followers)', placeholder: 'Contoh: Reels topik relatable untuk audiens baru...' },
+            { id: 'mofu', label: '2b. Contoh Ide Konten MOFU (Membangun Trust & Jawab Keraguan)', placeholder: 'Contoh: Cerita alumni, behind the scenes, atau FAQ...' },
+            { id: 'bofu', label: '2c. Contoh Ide Konten BOFU (Dorongan Konversi ke Link Bio/WA)', placeholder: 'Contoh: Alur daftar 4 langkah + info beasiswa...' },
+            { id: 'workflow', label: '3. Sebutkan 1 Perbaikan Sistem / Workflow agar berkelanjutan', placeholder: 'Contoh: Buat kalender 4 pilar, folder B-roll, sistem batching...' }
+          ],
+          modelAnswer: [
+            { title: 'Diagnosa Utama', text: 'Terlalu didominasi konten BOFU/promo statis (75%) tanpa konten TOFU & MOFU; video dokumentasi tidak punya hook penahan scroll sehingga gagal menjangkau non-followers.' },
+            { title: 'Rencana Funnel (TOFU + MOFU + BOFU)', text: 'TOFU: Reels "3 hal yang bikin orang tua tenang saat anak jauh dari rumah". | MOFU: Carousel/Reels cerita alumni atau day in the life kelas praktik. | BOFU: Carousel "Alur daftar 4 langkah + info beasiswa" menuju link bio/WA.' },
+            { title: 'Perbaikan Sistem / Workflow', text: 'Terapkan kalender konten berbasis 4 pilar (batasi promosi ≤15%), buat Brand Guidelines + folder B-roll terstruktur, jalankan produksi batching mingguan, dan lakukan audit metrik 30 hari.' }
+          ],
+          rubric: [
+            { id: 'r3_1', label: 'Diagnosa saya mengidentifikasi dominasi promo statis & ketiadaan hook yang membuat reach terkunci di followers lama.', points: 10 },
+            { id: 'r3_2', label: 'Saya sudah membuat masing-masing 1 ide konten konkret yang tepat sasaran untuk TOFU, MOFU, dan BOFU.', points: 20 },
+            { id: 'r3_3', label: 'Saya menyertakan minimal 1 perbaikan sistem kerja/workflow yang nyata dan berkelanjutan.', points: 10 }
+          ]
+        }
+      }
+    ];
+
+    // =========================================================================
+    // STATE IN-MEMORY (BERSIH, CEPAT, TANPA LOCALSTORAGE)
+    // =========================================================================
+    const appState = {
+      activeChapterId: 'bab1',
+      activeSubTab: 'materi', // 'materi' | 'indikator' | 'ujian'
+      darkMode: false,
+      completedLessons: {},   // { 'b1_1': true }
+      indicators: {},         // { 'ind_b1_1': 0 | 50 | 100 }
+      mcqAnswers: {},         // { 'q1_1': 1 }
+      mcqSubmitted: { bab1: false, bab2: false, bab3: false },
+      caseAnswers: { bab1: {}, bab2: {}, bab3: {} },
+      caseEvaluated: { bab1: false, bab2: false, bab3: false },
+      rubricChecked: {},      // { 'r1_1': true }
+      calcData: { reach: 3000, saves: 150, shares: 45 },
+      seoSim: {
+        keyword: 'tips memilih jurusan smk',
+        title: '5 Tips Memilih Jurusan SMK yang Tepat untuk Lulusan SMP',
+        caption: 'Bingung pilih sekolah setelah lulus SMP? Ini 5 tips memilih jurusan SMK sesuai minat dan peluang kerja agar tidak menyesal 3 tahun ke depan. #tipspilihjurusansmk #smk #pelajarsmp #karirpelajar'
+      },
+      glossarySearch: '',
+      glossaryCategory: 'Semua'
+    };
+
+    let toastTimer = null;
+
+    // =========================================================================
+    // HELPER & KALKULASI SKOR
+    // =========================================================================
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function countWords(text) {
+      const cleaned = String(text || '').trim();
+      if (!cleaned) return 0;
+      return cleaned.split(/\s+/).length;
+    }
+
+    function getChapter(id) {
+      return CURRICULUM.find(c => c.id === id) || CURRICULUM[0];
+    }
+
+    function getChapterStats(ch) {
+      // 1. Progres Materi
+      const doneLessons = ch.lessons.filter(l => appState.completedLessons[l.id]).length;
+      const lessonPct = Math.round((doneLessons / ch.lessons.length) * 100);
+
+      // 2. Skor Indikator (rata-rata dari 0, 50, 100)
+      const indValues = ch.indicators.map(ind => Number(appState.indicators[ind.id] || 0));
+      const indAnswered = ch.indicators.filter(ind => appState.indicators[ind.id] !== undefined).length;
+      const indPct = Math.round(indValues.reduce((a, b) => a + b, 0) / ch.indicators.length);
+      // 3. Skor Pilihan Ganda (max 60, dibagi rata sesuai jumlah soal)
+      let mcqScore = 0;
+      const ptsPerQ = ch.mcqs.length > 0 ? Math.round(60 / ch.mcqs.length) : 15;
+      if (appState.mcqSubmitted[ch.id]) {
+        ch.mcqs.forEach(q => {
+          if (appState.mcqAnswers[q.id] === q.correct) mcqScore += ptsPerQ;
+        });
+      }
+
+      // 4. Skor Studi Kasus via Rubrik (max 40)
+      let caseScore = 0;
+      if (appState.caseEvaluated[ch.id]) {
+        ch.caseStudy.rubric.forEach(r => {
+          if (appState.rubricChecked[r.id]) caseScore += r.points;
+        });
+      }
+
+      const totalExamScore = mcqScore + caseScore;
+      const examStarted = appState.mcqSubmitted[ch.id] || appState.caseEvaluated[ch.id];
+
+      // Status Kelulusan sesuai standar modul (>= 80 poin DAN >= 80% indikator)
+      let status = 'belum_mulai';
+      let statusLabel = 'Belum Diuji';
+      if (examStarted || indAnswered > 0) {
+        if (totalExamScore >= 80 && indPct >= 80) {
+          status = 'lulus';
+          statusLabel = 'BERHASIL (Lulus)';
+        } else if (totalExamScore >= 60) {
+          status = 'cukup';
+          statusLabel = 'Perlu Pemantapan';
+        } else {
+          status = 'belum_cukup';
+          statusLabel = 'BELUM CUKUP';
+        }
+      }
+
+      return {
+        doneLessons,
+        totalLessons: ch.lessons.length,
+        lessonPct,
+        indPct,
+        indAnswered,
+        mcqScore,
+        caseScore,
+        totalExamScore,
+        examStarted,
+        status,
+        statusLabel
+      };
+    }
+
+    function showToast(msg) {
+      const box = document.getElementById('toastContainer');
+      const txt = document.getElementById('toastText');
+      if (!box || !txt) return;
+      txt.textContent = msg;
+      box.classList.remove('opacity-0', '-translate-y-4');
+      box.classList.add('opacity-100', 'translate-y-0');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        box.classList.add('opacity-0', '-translate-y-4');
+        box.classList.remove('opacity-100', 'translate-y-0');
+      }, 2400);
+    }
+
+    function copyTextFallback(text, successMsg) {
+      try {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.setAttribute('readonly', '');
+        ta.style.position = 'fixed';
+        ta.style.left = '-9999px';
+        document.body.appendChild(ta);
+        ta.select();
+        ta.setSelectionRange(0, text.length);
+        const ok = document.execCommand('copy');
+        document.body.removeChild(ta);
+        if (ok) showToast(successMsg || 'Berhasil disalin ke clipboard!');
+        else showToast('Gagal menyalin teks');
+      } catch (err) {
+        console.error('Copy error:', err);
+        showToast('Gagal menyalin teks');
+      }
+    }
+
+    // =========================================================================
+    // THEME TOGGLE
+    // =========================================================================
+    function toggleTheme() {
+      appState.darkMode = !appState.darkMode;
+      document.documentElement.classList.toggle('dark', appState.darkMode);
+    }
+
+    // =========================================================================
+    // NAVIGASI BAB & SUB-TAB
+    // =========================================================================
+    function selectChapter(chapterId) {
+      appState.activeChapterId = chapterId;
+      renderAll();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function switchSubTab(subTab) {
+      appState.activeSubTab = subTab;
+      renderAll();
+    }
+
+    // =========================================================================
+    // RENDER SIDEBAR & OVERALL STATUS
+    // =========================================================================
+    function renderSidebar() {
+      let passedCount = 0;
+      let totalProgressUnits = 0;
+
+      const navHtml = CURRICULUM.map(ch => {
+        const st = getChapterStats(ch);
+        if (st.status === 'lulus') passedCount++;
+
+        // Hitung progres gabungan bab (materi 30%, indikator 30%, ujian 40%)
+        const chProg = Math.round(
+          (st.lessonPct * 0.3) +
+          (st.indPct * 0.3) +
+          (Math.min(st.totalExamScore, 100) * 0.4)
+        );
+        totalProgressUnits += chProg;
+
+        const isActive = ch.id === appState.activeChapterId;
+        const activeClasses = isActive
+          ? 'bg-blue-50 dark:bg-blue-950/50 border-blue-500 ring-1 ring-blue-500/30'
+          : 'bg-slate-50/70 dark:bg-slate-800/40 border-slate-200 dark:border-slate-800 hover:bg-slate-100 dark:hover:bg-slate-800';
+
+        let pillHtml = `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-200 dark:bg-slate-700 text-slate-600 dark:text-slate-300">Belum Diuji</span>`;
+        if (st.status === 'lulus') {
+          pillHtml = `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 dark:bg-emerald-900/50 text-emerald-700 dark:text-emerald-300">✓ LULUS</span>`;
+        } else if (st.status === 'cukup') {
+          pillHtml = `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-100 dark:bg-amber-900/50 text-amber-700 dark:text-amber-300">Pemantapan</span>`;
+        } else if (st.status === 'belum_cukup') {
+          pillHtml = `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-rose-100 dark:bg-rose-900/50 text-rose-700 dark:text-rose-300">Belum Cukup</span>`;
+        }
+
+        return `
+          <button type="button" onclick="selectChapter('${ch.id}')" class="w-full text-left p-3.5 rounded-xl border transition-all duration-200 ${activeClasses}">
+            <div class="flex items-center justify-between gap-2 mb-1">
+              <span class="text-[11px] font-extrabold uppercase tracking-wider ${isActive ? 'text-blue-600 dark:text-blue-400' : 'text-slate-500 dark:text-slate-400'}">Bab ${ch.number} • ${ch.level}</span>
+              ${pillHtml}
+            </div>
+            <div class="text-xs sm:text-sm font-bold text-slate-900 dark:text-slate-100 line-clamp-1 mb-2">${escapeHtml(ch.title)}</div>
+            <div class="flex items-center justify-between text-[11px] text-slate-500 dark:text-slate-400">
+              <span>Skor: <strong class="text-slate-700 dark:text-slate-200">${st.totalExamScore}/100</strong></span>
+              <span>Indikator: <strong class="text-slate-700 dark:text-slate-200">${st.indPct}%</strong></span>
+            </div>
+          </button>
+        `;
+      }).join('');
+
+      document.getElementById('stageNavList').innerHTML = navHtml;
+
+      const overallPct = Math.round(totalProgressUnits / CURRICULUM.length);
+      document.getElementById('overallPctText').textContent = `${overallPct}%`;
+      document.getElementById('overallPctBar').style.width = `${overallPct}%`;
+      document.getElementById('headerOverallBadge').textContent = `${passedCount}/3`;
+
+      // Rank Label
+      const ranks = [
+        { tag: 'Tahap Awal', title: 'Calon Strategist', desc: 'Mulai dari Bab 1 (Pemula) untuk mengunci fondasi niche, pilar konten, dan sistem kerja.' },
+        { tag: '1/3 Lulus', title: 'Junior Content Strategist', desc: 'Fondasi sudah kokoh! Lanjutkan ke Bab 2 (Expert) untuk kuasai psikologi hook & metrik.' },
+        { tag: '2/3 Lulus', title: 'Content Strategy Expert', desc: 'Tajam secara data & retensi! Selesaikan Bab 3 (Profesional) untuk kuasai funnel & SOP tim.' },
+        { tag: '3/3 Lulus', title: 'Social Media Consultant', desc: 'Luar biasa! Seluruh fundamental dari Pemula hingga Profesional telah Anda kuasai.' }
+      ];
+      const r = ranks[passedCount] || ranks[0];
+      document.getElementById('sidebarLevelTag').textContent = r.tag;
+      document.getElementById('sidebarRankTitle').textContent = r.title;
+      document.getElementById('sidebarRankDesc').textContent = r.desc;
+    }
+
+    // =========================================================================
+    // RENDER CHAPTER HERO & SUB-TAB BAR
+    // =========================================================================
+    function renderHeroAndTabs() {
+      const ch = getChapter(appState.activeChapterId);
+      const st = getChapterStats(ch);
+
+      const badgeStyles = {
+        emerald: 'bg-emerald-100 text-emerald-800 dark:bg-emerald-900/40 dark:text-emerald-300',
+        blue: 'bg-blue-100 text-blue-800 dark:bg-blue-900/40 dark:text-blue-300',
+        indigo: 'bg-indigo-100 text-indigo-800 dark:bg-indigo-900/40 dark:text-indigo-300'
+      };
+
+      let statusBanner = '';
+      if (st.status === 'lulus') {
+        statusBanner = `<div class="mt-4 p-3.5 rounded-2xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800/60 text-emerald-800 dark:text-emerald-200 text-xs sm:text-sm font-medium flex items-center justify-between gap-3 flex-wrap">
+          <span><strong>Selamat! Anda BERHASIL di Tahap ${ch.level}</strong> (Skor ${st.totalExamScore}/100 &amp; Indikator ${st.indPct}%).</span>
+          ${ch.number < 3 ? `<button type="button" onclick="selectChapter('bab${ch.number + 1}')" class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition">Lanjut ke Bab ${ch.number + 1} →</button>` : `<button type="button" onclick="openReportModal()" class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition">Lihat Raport Akhir</button>`}
+        </div>`;
+      } else if (st.status === 'cukup' || st.status === 'belum_cukup') {
+        statusBanner = `<div class="mt-4 p-3.5 rounded-2xl bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800/60 text-amber-800 dark:text-amber-200 text-xs sm:text-sm font-medium">
+          <strong>Status Bab ${ch.number}: ${st.statusLabel}</strong> — Target lulus adalah <strong>Skor Ujian ≥ 80</strong> (saat ini ${st.totalExamScore}) dan <strong>Indikator Praktik ≥ 80%</strong> (saat ini ${st.indPct}%).
+        </div>`;
+      }
+
+      document.getElementById('chapterHero').innerHTML = `
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
+          <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-extrabold uppercase tracking-wider ${badgeStyles[ch.badgeColor]}">
+            Bab ${ch.number} — Tahap ${ch.level}
+          </span>
+          <div class="flex items-center gap-2 text-xs font-semibold text-slate-500 dark:text-slate-400">
+            <span>Materi ${st.doneLessons}/${st.totalLessons}</span>
+            <span>•</span>
+            <span>Indikator ${st.indPct}%</span>
+            <span>•</span>
+            <span>Skor ${st.totalExamScore}/100</span>
+          </div>
+        </div>
+        <h2 class="text-xl sm:text-2xl font-extrabold tracking-tight text-slate-900 dark:text-white mb-2">${escapeHtml(ch.title)}</h2>
+        <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">${escapeHtml(ch.goal)}</p>
+        ${statusBanner}
+      `;
+
+      // Update Sub-Tab Button Styles
+      ['materi', 'indikator', 'ujian'].forEach(t => {
+        const btn = document.getElementById('subTabBtn-' + t);
+        const badge = document.getElementById('subTabBadge-' + t);
+        const active = appState.activeSubTab === t;
+        btn.className = `py-2.5 px-2 sm:px-4 rounded-xl text-xs sm:text-sm font-bold transition flex items-center justify-center gap-1.5 ${
+          active
+            ? 'bg-white dark:bg-slate-800 text-blue-600 dark:text-blue-400 shadow-sm'
+            : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200'
+        }`;
+        if (badge) {
+          badge.className = `hidden sm:inline-flex px-1.5 py-0.5 rounded-md text-[10px] font-bold ${
+            active
+              ? 'bg-blue-100 dark:bg-blue-900/50 text-blue-700 dark:text-blue-300'
+              : 'bg-slate-300/70 dark:bg-slate-800 text-slate-600 dark:text-slate-400'
+          }`;
+        }
+      });
+
+      document.getElementById('subTabBadge-materi').textContent = `${st.doneLessons}/${st.totalLessons}`;
+      document.getElementById('subTabBadge-indikator').textContent = `${st.indPct}%`;
+      document.getElementById('subTabBadge-ujian').textContent = `${st.totalExamScore}/100`;
+    }
+
+    // =========================================================================
+    // RENDER TAB 1: MATERI INTERAKTIF (+ WIDGET KALKULATOR / FUNNEL / PILAR)
+    // =========================================================================
+    function renderMateriTab(ch) {
+      const cardsHtml = ch.lessons.map(lesson => {
+        const isDone = Boolean(appState.completedLessons[lesson.id]);
+
+        let extraWidgetHtml = '';
+        if (lesson.widget === 'pillars') {
+          extraWidgetHtml = `
+            <div class="mt-4 p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700/70 space-y-2.5">
+              <div class="text-xs font-bold text-slate-700 dark:text-slate-200">Visual Proporsi Ideal 4 Pilar Konten</div>
+              <div class="w-full h-4 rounded-full overflow-hidden flex shadow-inner">
+                <div class="bg-blue-600 h-full" style="width:40%" title="Edukasi 40%"></div>
+                <div class="bg-emerald-500 h-full" style="width:25%" title="Social Proof 25%"></div>
+                <div class="bg-amber-500 h-full" style="width:20%" title="Relatable 20%"></div>
+                <div class="bg-rose-500 h-full" style="width:15%" title="Promosi 15%"></div>
+              </div>
+              <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-[11px] font-semibold">
+                <div class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-blue-600"></span>Edukasi 40%</div>
+                <div class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>Proof 25%</div>
+                <div class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-amber-500"></span>Relatable 20%</div>
+                <div class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-rose-500"></span>Promosi 15%</div>
+              </div>
+            </div>
+          `;
+        } else if (lesson.widget === 'calculator') {
+          const { reach, saves, shares } = appState.calcData;
+          const safeReach = Math.max(1, Number(reach || 0));
+          const saveRate = ((Number(saves || 0) / safeReach) * 100).toFixed(2);
+          const shareRate = ((Number(shares || 0) / safeReach) * 100).toFixed(2);
+          const saveVerdict = Number(saveRate) >= 3 ? 'Sangat Kuat (Edukasi efektif!)' : (Number(saveRate) >= 1.5 ? 'Cukup Baik' : 'Perlu perkuat isi / value');
+          const shareVerdict = Number(shareRate) >= 1.5 ? 'Tinggi (Sangat relatable!)' : (Number(shareRate) >= 0.5 ? 'Normal' : 'Perlu sudut pandang lebih emosional/relatable');
+
+          extraWidgetHtml = `
+            <div class="mt-4 p-4 sm:p-5 rounded-2xl bg-blue-50/70 dark:bg-blue-950/30 border border-blue-200 dark:border-blue-800/60 space-y-3">
+              <div class="flex items-center justify-between gap-2">
+                <div class="text-xs sm:text-sm font-extrabold text-blue-900 dark:text-blue-200">Simulasi Kalkulator Diagnostik Metrik</div>
+                <span class="text-[11px] font-semibold text-blue-600 dark:text-blue-400">Coba ubah angkanya</span>
+              </div>
+              <div class="grid grid-cols-3 gap-2.5">
+                <div>
+                  <label class="block text-[11px] font-semibold text-slate-600 dark:text-slate-300 mb-1">Reach</label>
+                  <input type="number" min="1" value="${reach}" oninput="updateCalc('reach', this.value)" class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-sm font-bold focus:outline-none focus:ring-2 focus:ring-blue-500" />
+                </div>
+                <div>
+                  <label class="block text-[11px] font-semibold text-slate-600 dark:text-slate-300 mb-1">Saves</label>
+                  <input type="number" min="0" value="${saves}" oninput="updateCalc('saves', this.value)" class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-sm font-bold focus:outline-none focus:ring-2 focus:ring-blue-500" />
+                </div>
+                <div>
+                  <label class="block text-[11px] font-semibold text-slate-600 dark:text-slate-300 mb-1">Shares</label>
+                  <input type="number" min="0" value="${shares}" oninput="updateCalc('shares', this.value)" class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-sm font-bold focus:outline-none focus:ring-2 focus:ring-blue-500" />
+                </div>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1">
+                <div class="p-3 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
+                  <div class="text-[11px] text-slate-500 dark:text-slate-400">Save Rate (Target ≥ 2–3%)</div>
+                  <div id="calcSaveRateVal" class="text-lg font-extrabold text-blue-600 dark:text-blue-400">${saveRate}%</div>
+                  <div id="calcSaveVerdict" class="text-[11px] font-medium text-slate-600 dark:text-slate-300">${saveVerdict}</div>
+                </div>
+                <div class="p-3 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
+                  <div class="text-[11px] text-slate-500 dark:text-slate-400">Share Rate</div>
+                  <div id="calcShareRateVal" class="text-lg font-extrabold text-indigo-600 dark:text-indigo-400">${shareRate}%</div>
+                  <div id="calcShareVerdict" class="text-[11px] font-medium text-slate-600 dark:text-slate-300">${shareVerdict}</div>
+                </div>
+              </div>
+            </div>
+          `;
+        } else if (lesson.widget === 'funnel') {
+          extraWidgetHtml = `
+            <div class="mt-4 p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700/70 space-y-2">
+              <div class="text-xs font-bold text-slate-700 dark:text-slate-200 mb-2">Alur Visual Content Funnel</div>
+              <div class="mx-auto w-full p-3 rounded-xl bg-blue-600 text-white text-center text-xs font-bold">TOFU — Menarik Orang Baru (Reach, Shares, Non-Followers)</div>
+              <div class="mx-auto w-[86%] p-3 rounded-xl bg-indigo-600 text-white text-center text-xs font-bold">MOFU — Membangun Trust &amp; Jawab Keraguan (Saves, Comments, DM)</div>
+              <div class="mx-auto w-[70%] p-3 rounded-xl bg-emerald-600 text-white text-center text-xs font-bold">BOFU — Konversi Nyata (Klik Bio, WA Leads, Pendaftaran)</div>
+            </div>
+          `;
+        } else if (lesson.widget === 'seo_preview') {
+          const sim = appState.seoSim;
+          const audit = computeSeoAudit(sim);
+          extraWidgetHtml = `
+            <div class="mt-4 p-4 sm:p-5 rounded-2xl bg-emerald-50/70 dark:bg-emerald-950/25 border border-emerald-200 dark:border-emerald-800/60 space-y-3.5">
+              <div class="flex items-center justify-between gap-2 flex-wrap">
+                <div class="text-xs sm:text-sm font-extrabold text-emerald-900 dark:text-emerald-200">Simulasi Audit On-Page &amp; Social SEO</div>
+                <span id="seoAuditScoreBadge" class="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold ${audit.score >= 75 ? 'bg-emerald-600 text-white' : 'bg-amber-500 text-white'}">Skor SEO: ${audit.score}/100</span>
+              </div>
+              <div class="space-y-2.5">
+                <div>
+                  <label class="block text-[11px] font-semibold text-slate-600 dark:text-slate-300 mb-1">Kata Kunci Target (Keyword Utama)</label>
+                  <input type="text" value="${escapeHtml(sim.keyword)}" oninput="updateSeoSim('keyword', this.value)" placeholder="Misal: tips memilih jurusan smk" class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs sm:text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+                </div>
+                <div>
+                  <div class="flex justify-between text-[11px] font-semibold text-slate-600 dark:text-slate-300 mb-1">
+                    <label>Judul / Title Tag / Text Hook Slide 1</label>
+                    <span id="seoTitleLen">${sim.title.length} kar (ideal 40–60)</span>
+                  </div>
+                  <input type="text" value="${escapeHtml(sim.title)}" oninput="updateSeoSim('title', this.value)" placeholder="Tulis judul yang memuat kata kunci..." class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+                </div>
+                <div>
+                  <div class="flex justify-between text-[11px] font-semibold text-slate-600 dark:text-slate-300 mb-1">
+                    <label>2 Baris Awal Caption / Meta Description (+ Hashtag)</label>
+                    <span id="seoCapLen">${sim.caption.length} kar</span>
+                  </div>
+                  <textarea rows="2" oninput="updateSeoSim('caption', this.value)" placeholder="Masukkan kata kunci secara natural di 2 kalimat pertama + 3-5 hashtag..." class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">${escapeHtml(sim.caption)}</textarea>
+                </div>
+              </div>
+
+              <!-- Pratinjau SERP Google Mini -->
+              <div class="p-3.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-1">
+                <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Pratinjau Tampilan Pencarian (SERP)</div>
+                <div id="seoPreviewTitle" class="text-sm font-bold text-blue-700 dark:text-blue-400 truncate">${escapeHtml(sim.title || 'Judul Halaman Anda')}</div>
+                <div id="seoPreviewDesc" class="text-xs text-slate-600 dark:text-slate-300 line-clamp-2">${escapeHtml(sim.caption || 'Deskripsi ringkas akan tampil di sini...')}</div>
+              </div>
+
+              <!-- Checklist Audit Real-Time -->
+              <div id="seoAuditChecks" class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
+                ${audit.checks.map(ck => `
+                  <div class="p-2.5 rounded-xl border ${ck.ok ? 'bg-emerald-50 dark:bg-emerald-950/40 border-emerald-200 dark:border-emerald-800 text-emerald-800 dark:text-emerald-200' : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-400'}">
+                    <strong>${ck.ok ? '✓' : '○'}</strong> ${escapeHtml(ck.label)}
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+          `;
+        }
+
+        return `
+          <article class="rounded-2xl bg-white dark:bg-slate-900 border ${isDone ? 'border-emerald-300 dark:border-emerald-800/70' : 'border-slate-200 dark:border-slate-800'} p-5 sm:p-6 shadow-sm transition-all">
+            <div class="flex items-start justify-between gap-3 mb-3">
+              <div>
+                <span class="text-xs font-extrabold text-blue-600 dark:text-blue-400">Materi ${lesson.code}</span>
+                <h3 class="text-base sm:text-lg font-extrabold text-slate-900 dark:text-white mt-0.5">${escapeHtml(lesson.title)}</h3>
+              </div>
+              <button type="button" onclick="toggleLessonDone('${lesson.id}')" class="shrink-0 px-3 py-2 rounded-xl text-xs font-bold border transition flex items-center gap-1.5 ${
+                isDone
+                  ? 'bg-emerald-100 dark:bg-emerald-900/40 text-emerald-700 dark:text-emerald-300 border-emerald-300 dark:border-emerald-700'
+                  : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:bg-slate-200 dark:hover:bg-slate-700'
+              }">
+                <span>${isDone ? '✓ Dipahami' : 'Tandai Paham'}</span>
+              </button>
+            </div>
+            ${lesson.definition ? `
+              <div class="mb-3.5 p-3.5 rounded-xl bg-blue-50/80 dark:bg-blue-950/30 border border-blue-200/80 dark:border-blue-800/50 text-xs sm:text-sm text-blue-950 dark:text-blue-100 leading-relaxed">
+                <span class="font-extrabold text-blue-700 dark:text-blue-300">Pengertian: </span>${escapeHtml(lesson.definition)}
+              </div>
+            ` : ''}
+            <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 mb-4 leading-relaxed">${escapeHtml(lesson.summary)}</p>
+
+            <div class="space-y-2.5">
+              ${lesson.points.map(pt => `
+                <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200/80 dark:border-slate-800">
+                  <div class="text-xs sm:text-sm font-bold text-slate-900 dark:text-slate-100 mb-0.5">${escapeHtml(pt.label)}</div>
+                  <div class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">${escapeHtml(pt.text)}</div>
+                </div>
+              `).join('')}
+            </div>
+
+            ${extraWidgetHtml}
+
+            ${lesson.callout ? `
+              <div class="mt-4 p-3.5 rounded-xl bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800/50 text-xs text-amber-900 dark:text-amber-200 leading-relaxed">
+                ${escapeHtml(lesson.callout)}
+              </div>
+            ` : ''}
+          </article>
+        `;
+      }).join('');
+
+      return `
+        <div class="space-y-4">
+          ${cardsHtml}
+          <div class="flex justify-end pt-2">
+            <button type="button" onclick="switchSubTab('indikator')" class="w-full sm:w-auto px-5 py-3.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-sm shadow-md shadow-blue-600/20 transition">
+              Lanjut ke Ceklis Indikator (Berhasil / Belum Cukup) →
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    function toggleLessonDone(lessonId) {
+      appState.completedLessons[lessonId] = !appState.completedLessons[lessonId];
+      renderAll();
+      if (appState.completedLessons[lessonId]) showToast('Materi ditandai sudah dipahami!');
+    }
+
+    function updateCalc(field, val) {
+      appState.calcData[field] = Math.max(0, Number(val || 0));
+      const { reach, saves, shares } = appState.calcData;
+      const safeReach = Math.max(1, Number(reach || 0));
+      const saveRate = ((Number(saves || 0) / safeReach) * 100).toFixed(2);
+      const shareRate = ((Number(shares || 0) / safeReach) * 100).toFixed(2);
+      const saveVerdict = Number(saveRate) >= 3 ? 'Sangat Kuat (Edukasi efektif!)' : (Number(saveRate) >= 1.5 ? 'Cukup Baik' : 'Perlu perkuat isi / value');
+      const shareVerdict = Number(shareRate) >= 1.5 ? 'Tinggi (Sangat relatable!)' : (Number(shareRate) >= 0.5 ? 'Normal' : 'Perlu sudut pandang lebih emosional/relatable');
+
+      const elSave = document.getElementById('calcSaveRateVal');
+      const elSaveV = document.getElementById('calcSaveVerdict');
+      const elShare = document.getElementById('calcShareRateVal');
+      const elShareV = document.getElementById('calcShareVerdict');
+      if (elSave) elSave.textContent = `${saveRate}%`;
+      if (elSaveV) elSaveV.textContent = saveVerdict;
+      if (elShare) elShare.textContent = `${shareRate}%`;
+      if (elShareV) elShareV.textContent = shareVerdict;
+    }
+
+    function computeSeoAudit(sim) {
+      const kw = String(sim.keyword || '').trim().toLowerCase();
+      const title = String(sim.title || '').trim();
+      const cap = String(sim.caption || '').trim();
+      const hashtags = cap.match(/#[\p{L}\p{N}_]+/gu) || [];
+
+      const hasKwTitle = kw.length >= 2 && title.toLowerCase().includes(kw);
+      const hasKwCap = kw.length >= 2 && cap.slice(0, 160).toLowerCase().includes(kw);
+      const titleLenOk = title.length >= 35 && title.length <= 65;
+      const hashOk = hashtags.length >= 2 && hashtags.length <= 6;
+
+      const checks = [
+        { ok: hasKwTitle, label: 'Keyword utama ada di Judul / Slide 1' },
+        { ok: hasKwCap, label: 'Keyword muncul di 2 baris awal Caption/Meta' },
+        { ok: titleLenOk, label: 'Panjang judul ideal SERP (35–65 karakter)' },
+        { ok: hashOk, label: `Hashtag spesifik & tidak spam (${hashtags.length} tag, ideal 2–6)` }
+      ];
+      const score = checks.filter(c => c.ok).length * 25;
+      return { score, checks };
+    }
+
+    function updateSeoSim(field, val) {
+      appState.seoSim[field] = val;
+      const sim = appState.seoSim;
+      const audit = computeSeoAudit(sim);
+
+      const badge = document.getElementById('seoAuditScoreBadge');
+      const titleLen = document.getElementById('seoTitleLen');
+      const capLen = document.getElementById('seoCapLen');
+      const prevTitle = document.getElementById('seoPreviewTitle');
+      const prevDesc = document.getElementById('seoPreviewDesc');
+      const checksEl = document.getElementById('seoAuditChecks');
+
+      if (badge) {
+        badge.textContent = `Skor SEO: ${audit.score}/100`;
+        badge.className = `px-2.5 py-0.5 rounded-full text-[11px] font-extrabold ${audit.score >= 75 ? 'bg-emerald-600 text-white' : 'bg-amber-500 text-white'}`;
+      }
+      if (titleLen) titleLen.textContent = `${sim.title.length} kar (ideal 40–60)`;
+      if (capLen) capLen.textContent = `${sim.caption.length} kar`;
+      if (prevTitle) prevTitle.textContent = sim.title || 'Judul Halaman Anda';
+      if (prevDesc) prevDesc.textContent = sim.caption || 'Deskripsi ringkas akan tampil di sini...';
+      if (checksEl) {
+        checksEl.innerHTML = audit.checks.map(ck => `
+          <div class="p-2.5 rounded-xl border ${ck.ok ? 'bg-emerald-50 dark:bg-emerald-950/40 border-emerald-200 dark:border-emerald-800 text-emerald-800 dark:text-emerald-200' : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-400'}">
+            <strong>${ck.ok ? '✓' : '○'}</strong> ${escapeHtml(ck.label)}
+          </div>
+        `).join('');
+      }
+    }
+
+    // =========================================================================
+    // RENDER TAB 2: INDIKATOR BERHASIL VS BELUM CUKUP
+    // =========================================================================
+    function renderIndikatorTab(ch) {
+      const st = getChapterStats(ch);
+      const isPassInd = st.indPct >= 80;
+
+      const itemsHtml = ch.indicators.map(ind => {
+        const val = appState.indicators[ind.id]; // undefined | 0 | 50 | 100
+        return `
+          <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 shadow-sm space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h3 class="text-base font-extrabold text-slate-900 dark:text-white">Aspek: ${escapeHtml(ind.aspect)}</h3>
+              <span class="text-xs font-bold px-2.5 py-1 rounded-full ${
+                val === 100 ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300' :
+                val === 50 ? 'bg-amber-100 text-amber-700 dark:bg-amber-900/40 dark:text-amber-300' :
+                val === 0 ? 'bg-rose-100 text-rose-700 dark:bg-rose-900/40 dark:text-rose-300' :
+                'bg-slate-100 text-slate-500 dark:bg-slate-800 dark:text-slate-400'
+              }">
+                ${val === 100 ? 'Berhasil (100%)' : val === 50 ? 'Sedang Proses (50%)' : val === 0 ? 'Belum Cukup (0%)' : 'Belum Dinilai'}
+              </span>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+              <div class="p-3.5 rounded-xl bg-emerald-50/70 dark:bg-emerald-950/25 border border-emerald-200/80 dark:border-emerald-900/60">
+                <div class="text-[11px] font-extrabold uppercase tracking-wider text-emerald-700 dark:text-emerald-400 mb-1">✓ Indikator BERHASIL (Cukup)</div>
+                <p class="text-xs sm:text-sm text-slate-700 dark:text-slate-200 leading-relaxed">${escapeHtml(ind.pass)}</p>
+              </div>
+              <div class="p-3.5 rounded-xl bg-rose-50/70 dark:bg-rose-950/25 border border-rose-200/80 dark:border-rose-900/60">
+                <div class="text-[11px] font-extrabold uppercase tracking-wider text-rose-700 dark:text-rose-400 mb-1">✕ Indikator BELUM CUKUP</div>
+                <p class="text-xs sm:text-sm text-slate-700 dark:text-slate-200 leading-relaxed">${escapeHtml(ind.fail)}</p>
+              </div>
+            </div>
+
+            <div class="pt-1">
+              <div class="text-[11px] font-semibold text-slate-500 dark:text-slate-400 mb-2">Nilai kondisi praktik Anda saat ini secara jujur:</div>
+              <div class="grid grid-cols-3 gap-2">
+                <button type="button" onclick="setIndicator('${ind.id}', 0)" class="py-2.5 px-2 rounded-xl text-xs font-bold border transition ${
+                  val === 0
+                    ? 'bg-rose-600 text-white border-rose-600 shadow-sm'
+                    : 'bg-slate-50 dark:bg-slate-800/60 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:border-rose-400'
+                }">Belum Cukup</button>
+                <button type="button" onclick="setIndicator('${ind.id}', 50)" class="py-2.5 px-2 rounded-xl text-xs font-bold border transition ${
+                  val === 50
+                    ? 'bg-amber-500 text-white border-amber-500 shadow-sm'
+                    : 'bg-slate-50 dark:bg-slate-800/60 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:border-amber-400'
+                }">Sebagian</button>
+                <button type="button" onclick="setIndicator('${ind.id}', 100)" class="py-2.5 px-2 rounded-xl text-xs font-bold border transition ${
+                  val === 100
+                    ? 'bg-emerald-600 text-white border-emerald-600 shadow-sm'
+                    : 'bg-slate-50 dark:bg-slate-800/60 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:border-emerald-400'
+                }">✓ Berhasil</button>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      return `
+        <div class="rounded-2xl p-5 border ${
+          isPassInd
+            ? 'bg-emerald-50 dark:bg-emerald-950/30 border-emerald-200 dark:border-emerald-800'
+            : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800'
+        } shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div>
+            <div class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Skor Indikator Praktik Bab ${ch.number}</div>
+            <div class="text-2xl font-extrabold mt-0.5 ${isPassInd ? 'text-emerald-600 dark:text-emerald-400' : 'text-slate-900 dark:text-white'}">${st.indPct}% <span class="text-xs font-semibold text-slate-500 dark:text-slate-400">(Target lulus ≥ 80%)</span></div>
+          </div>
+          <div class="w-full sm:w-56">
+            <div class="w-full h-3 rounded-full bg-slate-200 dark:bg-slate-800 overflow-hidden">
+              <div class="h-full rounded-full transition-all duration-500 ${isPassInd ? 'bg-emerald-500' : 'bg-blue-600'}" style="width:${st.indPct}%"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="space-y-4">
+          ${itemsHtml}
+        </div>
+
+        <div class="flex justify-end pt-2">
+          <button type="button" onclick="switchSubTab('ujian')" class="w-full sm:w-auto px-5 py-3.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-sm shadow-md shadow-blue-600/20 transition">
+            Lanjut ke Soal Evaluasi &amp; Studi Kasus →
+          </button>
+        </div>
+      `;
+    }
+
+    function setIndicator(indId, scoreVal) {
+      appState.indicators[indId] = scoreVal;
+      renderAll();
+    }
+
+    // =========================================================================
+    // RENDER TAB 3: SOAL EVALUASI (PILIHAN GANDA + STUDI KASUS + RUBRIK)
+    // =========================================================================
+    function renderUjianTab(ch) {
+      const st = getChapterStats(ch);
+      const submitted = appState.mcqSubmitted[ch.id];
+      const evaluated = appState.caseEvaluated[ch.id];
+      const letters = ['A', 'B', 'C', 'D'];
+
+      // Bagian A: Pilihan Ganda
+      const ptsPerQ = ch.mcqs.length > 0 ? Math.round(60 / ch.mcqs.length) : 15;
+      const mcqHtml = ch.mcqs.map((q, qIdx) => {
+        const chosen = appState.mcqAnswers[q.id];
+        const isCorrect = submitted && chosen === q.correct;
+
+        const optsHtml = q.options.map((opt, optIdx) => {
+          let optCls = 'bg-slate-50 dark:bg-slate-800/50 border-slate-200 dark:border-slate-700 hover:border-blue-400 text-slate-800 dark:text-slate-200';
+          if (!submitted && chosen === optIdx) {
+            optCls = 'bg-blue-50 dark:bg-blue-950/50 border-blue-600 ring-1 ring-blue-500/40 text-blue-900 dark:text-blue-100';
+          } else if (submitted) {
+            if (optIdx === q.correct) {
+              optCls = 'bg-emerald-50 dark:bg-emerald-950/40 border-emerald-500 text-emerald-900 dark:text-emerald-100';
+            } else if (chosen === optIdx && chosen !== q.correct) {
+              optCls = 'bg-rose-50 dark:bg-rose-950/40 border-rose-500 text-rose-900 dark:text-rose-100';
+            } else {
+              optCls = 'bg-slate-50/50 dark:bg-slate-900/40 border-slate-200 dark:border-slate-800 opacity-60';
+            }
+          }
+
+          return `
+            <button type="button" ${submitted ? 'disabled' : ''} onclick="selectMcqOption('${q.id}', ${optIdx})" class="w-full text-left p-3.5 rounded-xl border text-xs sm:text-sm transition flex items-start gap-3 ${optCls}">
+              <span class="w-6 h-6 rounded-lg flex items-center justify-center font-extrabold text-xs shrink-0 ${
+                !submitted && chosen === optIdx ? 'bg-blue-600 text-white' :
+                submitted && optIdx === q.correct ? 'bg-emerald-600 text-white' :
+                submitted && chosen === optIdx ? 'bg-rose-600 text-white' :
+                'bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-200'
+              }">${letters[optIdx]}</span>
+              <span class="leading-relaxed">${escapeHtml(opt)}</span>
+            </button>
+          `;
+        }).join('');
+
+        return `
+          <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 shadow-sm space-y-3">
+            <div class="flex items-start justify-between gap-2">
+              <div class="text-xs sm:text-sm font-bold text-slate-900 dark:text-white leading-relaxed">
+                <span class="text-blue-600 dark:text-blue-400 mr-1">Soal ${qIdx + 1}.</span> ${escapeHtml(q.question)}
+              </div>
+              ${submitted ? `
+                <span class="shrink-0 text-[11px] font-extrabold px-2.5 py-0.5 rounded-full ${isCorrect ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300' : 'bg-rose-100 text-rose-700 dark:bg-rose-900/40 dark:text-rose-300'}">
+                  ${isCorrect ? `+${ptsPerQ} Poin` : '0 Poin'}
+                </span>
+              ` : `<span class="shrink-0 text-[11px] font-semibold text-slate-400">${ptsPerQ} poin</span>`}
+            </div>
+            <div class="space-y-2">${optsHtml}</div>
+            ${submitted ? `
+              <div class="mt-3 p-3.5 rounded-xl bg-blue-50 dark:bg-blue-950/30 border border-blue-200 dark:border-blue-800/60 text-xs text-blue-900 dark:text-blue-200 leading-relaxed">
+                <strong>Pembahasan Konsultan:</strong> ${escapeHtml(q.explanation)}
+              </div>
+            ` : ''}
+          </div>
+        `;
+      }).join('');
+
+      // Bagian B: Studi Kasus Praktik
+      const caseAns = appState.caseAnswers[ch.id] || {};
+      const fieldsHtml = ch.caseStudy.fields.map(f => {
+        const val = caseAns[f.id] || '';
+        const wc = f.maxWords ? countWords(val) : 0;
+        const overLimit = f.maxWords && wc > f.maxWords;
+        return `
+          <div class="space-y-1.5">
+            <div class="flex items-center justify-between gap-2">
+              <label for="cs_${ch.id}_${f.id}" class="text-xs sm:text-sm font-bold text-slate-800 dark:text-slate-200">${escapeHtml(f.label)}</label>
+              ${f.maxWords ? `<span id="wc_${ch.id}_${f.id}" class="text-[11px] font-bold px-2 py-0.5 rounded-md ${overLimit ? 'bg-rose-100 text-rose-700 dark:bg-rose-900/50 dark:text-rose-300' : 'bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300'}">${wc} / ${f.maxWords} kata</span>` : ''}
+            </div>
+            <textarea id="cs_${ch.id}_${f.id}" rows="${f.maxWords ? 2 : 3}" placeholder="${escapeHtml(f.placeholder)}" oninput="updateCaseAnswer('${ch.id}', '${f.id}', this.value, ${f.maxWords || 0})" class="w-full p-3.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 transition">${escapeHtml(val)}</textarea>
+          </div>
+        `;
+      }).join('');
+
+      const modelRubricHtml = evaluated ? `
+        <div class="mt-5 pt-5 border-t border-dashed border-slate-300 dark:border-slate-700 space-y-4">
+          <div class="rounded-2xl bg-indigo-50/80 dark:bg-indigo-950/30 border border-indigo-200 dark:border-indigo-800/60 p-4 space-y-3">
+            <div class="text-xs font-extrabold uppercase tracking-wider text-indigo-700 dark:text-indigo-300">Kunci Jawaban Ideal (Standar Konsultan)</div>
+            ${ch.caseStudy.modelAnswer.map(m => `
+              <div>
+                <div class="text-xs font-bold text-slate-900 dark:text-white">${escapeHtml(m.title)}:</div>
+                <div class="text-xs sm:text-sm text-slate-700 dark:text-slate-300 leading-relaxed">${escapeHtml(m.text)}</div>
+              </div>
+            `).join('')}
+          </div>
+
+          <div class="rounded-2xl bg-emerald-50/70 dark:bg-emerald-950/25 border border-emerald-200 dark:border-emerald-800/60 p-4 space-y-2.5">
+            <div class="flex items-center justify-between gap-2">
+              <div class="text-xs font-extrabold uppercase tracking-wider text-emerald-800 dark:text-emerald-300">Rubrik Penilaian Mandiri (Centang yang Terpenuhi)</div>
+              <span class="text-xs font-extrabold text-emerald-700 dark:text-emerald-300">Skor Kasus: ${st.caseScore}/40</span>
+            </div>
+            <div class="space-y-2">
+              ${ch.caseStudy.rubric.map(r => {
+                const checked = Boolean(appState.rubricChecked[r.id]);
+                return `
+                  <label class="flex items-start gap-3 p-3 rounded-xl bg-white dark:bg-slate-900 border ${checked ? 'border-emerald-500' : 'border-slate-200 dark:border-slate-800'} cursor-pointer transition">
+                    <input type="checkbox" ${checked ? 'checked' : ''} onchange="toggleRubric('${r.id}')" class="mt-0.5 w-4 h-4 rounded accent-emerald-600" />
+                    <span class="flex-1 text-xs sm:text-sm text-slate-700 dark:text-slate-200">${escapeHtml(r.label)}</span>
+                    <span class="text-xs font-extrabold text-emerald-600 dark:text-emerald-400 shrink-0">+${r.points}</span>
+                  </label>
+                `;
+              }).join('')}
+            </div>
+          </div>
+        </div>
+      ` : '';
+
+      return `
+        <!-- Score Summary Strip -->
+        <div class="grid grid-cols-3 gap-3">
+          <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-4 shadow-sm">
+            <div class="text-[11px] font-semibold text-slate-500 dark:text-slate-400">Pilihan Ganda</div>
+            <div class="text-xl font-extrabold text-slate-900 dark:text-white mt-0.5">${st.mcqScore}<span class="text-xs text-slate-400 font-semibold">/60</span></div>
+          </div>
+          <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-4 shadow-sm">
+            <div class="text-[11px] font-semibold text-slate-500 dark:text-slate-400">Studi Kasus</div>
+            <div class="text-xl font-extrabold text-slate-900 dark:text-white mt-0.5">${st.caseScore}<span class="text-xs text-slate-400 font-semibold">/40</span></div>
+          </div>
+          <div class="rounded-2xl border p-4 shadow-sm ${
+            st.totalExamScore >= 80
+              ? 'bg-emerald-50 dark:bg-emerald-950/30 border-emerald-300 dark:border-emerald-800'
+              : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800'
+          }">
+            <div class="text-[11px] font-semibold text-slate-500 dark:text-slate-400">Total Skor Bab ${ch.number}</div>
+            <div class="text-xl font-extrabold mt-0.5 ${st.totalExamScore >= 80 ? 'text-emerald-600 dark:text-emerald-400' : 'text-blue-600 dark:text-blue-400'}">${st.totalExamScore}<span class="text-xs text-slate-400 font-semibold">/100</span></div>
+          </div>
+        </div>
+
+        <!-- Bagian A: Pilihan Ganda -->
+        <div class="space-y-3">
+          <div class="flex items-center justify-between">
+            <h3 class="text-sm sm:text-base font-extrabold">Bagian A — Pilihan Ganda (60 Poin)</h3>
+            ${submitted ? `<button type="button" onclick="resetMcq('${ch.id}')" class="text-xs font-bold text-blue-600 dark:text-blue-400 hover:underline">Ulangi Pilihan Ganda</button>` : ''}
+          </div>
+          ${mcqHtml}
+          ${!submitted ? `
+            <button type="button" onclick="submitMcq('${ch.id}')" class="w-full py-3.5 px-5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-sm shadow-md shadow-blue-600/20 transition">
+              Periksa Jawaban Pilihan Ganda
+            </button>
+          ` : ''}
+        </div>
+
+        <!-- Bagian B: Studi Kasus -->
+        <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 sm:p-6 shadow-sm space-y-4">
+          <div class="flex items-center justify-between gap-2">
+            <h3 class="text-sm sm:text-base font-extrabold">Bagian B — Studi Kasus Praktik (40 Poin)</h3>
+            <span class="text-xs font-bold px-2.5 py-1 rounded-full bg-indigo-100 dark:bg-indigo-900/40 text-indigo-700 dark:text-indigo-300">Soal No. 5</span>
+          </div>
+          <div class="p-4 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 text-xs sm:text-sm text-slate-700 dark:text-slate-200 leading-relaxed">
+            <strong>Skenario Kasus:</strong> ${escapeHtml(ch.caseStudy.scenario)}
+          </div>
+
+          <div class="space-y-3.5">
+            ${fieldsHtml}
+          </div>
+
+          <div class="flex flex-col sm:flex-row gap-2.5 pt-2">
+            <button type="button" onclick="evaluateCaseStudy('${ch.id}')" class="flex-1 py-3.5 px-5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm shadow-md shadow-indigo-600/20 transition">
+              ${evaluated ? 'Kunci Jawaban & Rubrik Terbuka ✓' : 'Bandingkan dengan Kunci Konsultan & Buka Rubrik'}
+            </button>
+            <button type="button" onclick="copyChapterCaseAnswer('${ch.id}')" class="py-3.5 px-4 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 font-bold text-xs sm:text-sm transition">
+              Salin Jawaban Kasus
+            </button>
+          </div>
+
+          ${modelRubricHtml}
+        </div>
+      `;
+    }
+
+    function selectMcqOption(questionId, optIdx) {
+      appState.mcqAnswers[questionId] = optIdx;
+      renderTabContentOnly();
+    }
+
+    function submitMcq(chapterId) {
+      const ch = getChapter(chapterId);
+      const unanswered = ch.mcqs.filter(q => appState.mcqAnswers[q.id] === undefined).length;
+      if (unanswered > 0) {
+        showToast(`Masih ada ${unanswered} soal pilihan ganda yang belum dijawab!`);
+        return;
+      }
+      appState.mcqSubmitted[chapterId] = true;
+      renderAll();
+      const st = getChapterStats(ch);
+      showToast(`Skor Pilihan Ganda Bab ${ch.number}: ${st.mcqScore}/60!`);
+    }
+
+    function resetMcq(chapterId) {
+      const ch = getChapter(chapterId);
+      ch.mcqs.forEach(q => { delete appState.mcqAnswers[q.id]; });
+      appState.mcqSubmitted[chapterId] = false;
+      renderAll();
+      showToast('Pilihan ganda direset. Silakan coba lagi!');
+    }
+
+    function updateCaseAnswer(chapterId, fieldId, value, maxWords) {
+      if (!appState.caseAnswers[chapterId]) appState.caseAnswers[chapterId] = {};
+      appState.caseAnswers[chapterId][fieldId] = value;
+
+      if (maxWords > 0) {
+        const badge = document.getElementById(`wc_${chapterId}_${fieldId}`);
+        if (badge) {
+          const wc = countWords(value);
+          badge.textContent = `${wc} / ${maxWords} kata`;
+          badge.className = `text-[11px] font-bold px-2 py-0.5 rounded-md ${
+            wc > maxWords
+              ? 'bg-rose-100 text-rose-700 dark:bg-rose-900/50 dark:text-rose-300'
+              : 'bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300'
+          }`;
+        }
+      }
+    }
+
+    function evaluateCaseStudy(chapterId) {
+      const ch = getChapter(chapterId);
+      const ans = appState.caseAnswers[chapterId] || {};
+      const filledCount = ch.caseStudy.fields.filter(f => String(ans[f.id] || '').trim().length > 0).length;
+      if (filledCount === 0) {
+        showToast('Tulis jawaban studi kasusmu dulu sebelum membuka kunci konsultan!');
+        return;
+      }
+      appState.caseEvaluated[chapterId] = true;
+      renderAll();
+      showToast('Kunci & Rubrik terbuka! Centang poin yang sudah terpenuhi.');
+    }
+
+    function toggleRubric(rubricId) {
+      appState.rubricChecked[rubricId] = !appState.rubricChecked[rubricId];
+      renderAll();
+    }
+
+    function copyChapterCaseAnswer(chapterId) {
+      const ch = getChapter(chapterId);
+      const ans = appState.caseAnswers[chapterId] || {};
+      const lines = [
+        `=== JAWABAN STUDI KASUS BAB ${ch.number} (${ch.level.toUpperCase()}) ===`,
+        ...ch.caseStudy.fields.map(f => `${f.label}:\n${ans[f.id] || '(belum diisi)'}\n`)
+      ];
+      copyTextFallback(lines.join('\n'), 'Jawaban studi kasus disalin! Bisa langsung paste ke chat untuk dikoreksi.');
+    }
+
+    // =========================================================================
+    // MODAL LAPORAN & SALIN RAPORT LENGKAP
+    // =========================================================================
+    function openReportModal() {
+      const rowsHtml = CURRICULUM.map(ch => {
+        const st = getChapterStats(ch);
+        const pillCls = st.status === 'lulus'
+          ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300'
+          : st.status === 'cukup'
+            ? 'bg-amber-100 text-amber-700 dark:bg-amber-900/40 dark:text-amber-300'
+            : 'bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300';
+
+        return `
+          <div class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 space-y-2">
+            <div class="flex items-center justify-between gap-2">
+              <div class="font-extrabold text-slate-900 dark:text-white">Bab ${ch.number}: ${ch.level} — ${escapeHtml(ch.title)}</div>
+              <span class="px-2.5 py-0.5 rounded-full text-xs font-bold ${pillCls}">${st.statusLabel}</span>
+            </div>
+            <div class="grid grid-cols-3 gap-2 text-xs">
+              <div class="p-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
+                <div class="text-slate-500">Materi</div>
+                <div class="font-bold text-slate-900 dark:text-white">${st.doneLessons}/${st.totalLessons} (${st.lessonPct}%)</div>
+              </div>
+              <div class="p-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
+                <div class="text-slate-500">Indikator</div>
+                <div class="font-bold text-slate-900 dark:text-white">${st.indPct}%</div>
+              </div>
+              <div class="p-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
+                <div class="text-slate-500">Skor Ujian</div>
+                <div class="font-bold text-slate-900 dark:text-white">${st.totalExamScore}/100</div>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      document.getElementById('reportModalBody').innerHTML = `
+        <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-300">
+          Berikut ringkasan evaluasi fundamental Anda di seluruh tahap. Anda dapat menyalin laporan beserta jawaban studi kasus lalu menempelkannya ke chat untuk mendapat ulasan mendalam dari Konsultan.
+        </p>
+        <div class="space-y-3">${rowsHtml}</div>
+      `;
+
+      const modal = document.getElementById('reportModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeReportModal() {
+      const modal = document.getElementById('reportModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function copyFullReport() {
+      const sections = ['=== LAPORAN EVALUASI SOSMEDACADEMY ==='];
+      CURRICULUM.forEach(ch => {
+        const st = getChapterStats(ch);
+        sections.push(`\n[BAB ${ch.number} - ${ch.level.toUpperCase()}] Status: ${st.statusLabel}`);
+        sections.push(`- Materi: ${st.doneLessons}/${st.totalLessons} | Indikator Praktik: ${st.indPct}% | Skor Ujian: ${st.totalExamScore}/100 (PG: ${st.mcqScore}/60, Kasus: ${st.caseScore}/40)`);
+        const ans = appState.caseAnswers[ch.id] || {};
+        const hasCase = Object.values(ans).some(v => String(v || '').trim().length > 0);
+        if (hasCase) {
+          sections.push('Jawaban Studi Kasus:');
+          ch.caseStudy.fields.forEach(f => {
+            sections.push(`  • ${f.label}: ${ans[f.id] || '-'}`);
+          });
+        }
+      });
+      copyTextFallback(sections.join('\n'), 'Laporan lengkap & studi kasus berhasil disalin!');
+    }
+
+    // =========================================================================
+    // MODAL KAMUS PENGERTIAN (GLOSSARY INTERAKTIF)
+    // =========================================================================
+    function openGlossaryModal() {
+      const modal = document.getElementById('glossaryModal');
+      if (!modal) return;
+      renderGlossaryList();
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeGlossaryModal() {
+      const modal = document.getElementById('glossaryModal');
+      if (!modal) return;
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function setGlossarySearch(val) {
+      appState.glossarySearch = val;
+      renderGlossaryList();
+    }
+
+    function setGlossaryCategory(cat) {
+      appState.glossaryCategory = cat;
+      renderGlossaryList();
+    }
+
+    function renderGlossaryList() {
+      const categories = ['Semua', 'Fondasi & Konten', 'SEO & Pencarian', 'Algoritma & Metrik', 'Funnel & Strategi'];
+      const chipsEl = document.getElementById('glossaryCategoryChips');
+      if (chipsEl) {
+        chipsEl.innerHTML = categories.map(cat => {
+          const active = appState.glossaryCategory === cat;
+          return `<button type="button" onclick="setGlossaryCategory('${cat}')" class="shrink-0 px-3 py-1.5 rounded-full text-xs font-bold border transition ${
+            active
+              ? 'bg-emerald-600 text-white border-emerald-600'
+              : 'bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:border-emerald-400'
+          }">${cat}</button>`;
+        }).join('');
+      }
+
+      const q = String(appState.glossarySearch || '').trim().toLowerCase();
+      const filtered = GLOSSARY.filter(item => {
+        const matchCat = appState.glossaryCategory === 'Semua' || item.cat === appState.glossaryCategory;
+        const matchQ = !q ||
+          item.term.toLowerCase().includes(q) ||
+          item.meaning.toLowerCase().includes(q) ||
+          item.example.toLowerCase().includes(q);
+        return matchCat && matchQ;
+      });
+
+      const countEl = document.getElementById('glossaryCountText');
+      if (countEl) countEl.textContent = `Menampilkan ${filtered.length} dari ${GLOSSARY.length} pengertian`;
+      const headerBadge = document.getElementById('headerGlossaryBadge');
+      if (headerBadge) headerBadge.textContent = String(GLOSSARY.length);
+
+      const bodyEl = document.getElementById('glossaryModalBody');
+      if (!bodyEl) return;
+
+      if (!filtered.length) {
+        bodyEl.innerHTML = `<div class="p-8 text-center text-xs sm:text-sm text-slate-500 dark:text-slate-400 rounded-2xl border border-dashed border-slate-300 dark:border-slate-700">Istilah tidak ditemukan. Coba kata kunci lain seperti <strong>SEO</strong>, <strong>Hook</strong>, atau <strong>Funnel</strong>.</div>`;
+        return;
+      }
+
+      const catBadgeColors = {
+        'Fondasi & Konten': 'bg-blue-100 text-blue-700 dark:bg-blue-900/40 dark:text-blue-300',
+        'SEO & Pencarian': 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300',
+        'Algoritma & Metrik': 'bg-amber-100 text-amber-700 dark:bg-amber-900/40 dark:text-amber-300',
+        'Funnel & Strategi': 'bg-indigo-100 text-indigo-700 dark:bg-indigo-900/40 dark:text-indigo-300'
+      };
+
+      bodyEl.innerHTML = filtered.map(item => `
+        <div class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700/80 space-y-1.5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h3 class="text-sm sm:text-base font-extrabold text-slate-900 dark:text-white">${escapeHtml(item.term)}</h3>
+            <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold ${catBadgeColors[item.cat] || 'bg-slate-200 text-slate-700'}">${escapeHtml(item.cat)}</span>
+          </div>
+          <p class="text-xs sm:text-sm text-slate-700 dark:text-slate-200 leading-relaxed">${escapeHtml(item.meaning)}</p>
+          <div class="text-[11px] sm:text-xs text-slate-500 dark:text-slate-400 pt-1">
+            <strong class="text-slate-700 dark:text-slate-300">Contoh:</strong> ${escapeHtml(item.example)}
+          </div>
+        </div>
+      `).join('');
+    }
+
+    // =========================================================================
+    // MASTER RENDER
+    // =========================================================================
+    function renderTabContentOnly() {
+      const ch = getChapter(appState.activeChapterId);
+      const area = document.getElementById('tabContentArea');
+      if (!area) return;
+
+      if (appState.activeSubTab === 'materi') {
+        area.innerHTML = renderMateriTab(ch);
+      } else if (appState.activeSubTab === 'indikator') {
+        area.innerHTML = renderIndikatorTab(ch);
+      } else {
+        area.innerHTML = renderUjianTab(ch);
+      }
+    }
+
+    function renderAll() {
+      try {
+        renderSidebar();
+        renderHeroAndTabs();
+        renderTabContentOnly();
+      } catch (err) {
+        console.error('Render error:', err);
+        showToast('Terjadi kendala saat menampilkan halaman');
+      }
+    }
+
+    // Tutup modal jika klik backdrop
+    document.getElementById('reportModal').addEventListener('click', (e) => {
+      if (e.target.id === 'reportModal') closeReportModal();
+    });
+    document.getElementById('glossaryModal').addEventListener('click', (e) => {
+      if (e.target.id === 'glossaryModal') closeGlossaryModal();
+    });
+
+    // Inisialisasi saat halaman dimuat
+    window.addEventListener('DOMContentLoaded', () => {
+      const headerBadge = document.getElementById('headerGlossaryBadge');
+      if (headerBadge) headerBadge.textContent = String(GLOSSARY.length);
+      renderAll();
+    });
+  </script>
+</body>
+</html>
